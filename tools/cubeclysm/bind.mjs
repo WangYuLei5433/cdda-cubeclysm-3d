@@ -8,6 +8,8 @@ const modelDir = 'models/cubeclysm';
 const own = { author: 'cdda-cubeclysm-3d contributors', license: 'CC-BY-SA-3.0' };
 const propGroups = ['terrain', 'furniture', 'vehicles', 'items', 'fields', 'traps'];
 const propKeys = ['surface', 'surfaceFaces', 'opening', 'faceWall', 'faceOut', 'interior'];
+/** The shared humanoid motion's recipe id (page/motion.js MOTION_ID). */
+const MOTION_ID = 'humanoid_motion';
 const { values } = parseArgs({ options: { only: { type: 'string' }, characters: { type: 'boolean' } } });
 const only = values.only === undefined ? null : new Set(values.only.split(',').map((id) => id.trim()));
 if (only?.has('')) throw new Error('--only expects a comma-separated list of recipe IDs');
@@ -84,7 +86,18 @@ if (values.characters || only) {
     updates.set(file, { id, file, ...own, style: 'cubeclysm', source });
   }
 
-  const candidates = { characters: ['humans', humans.filter((model) => !model.bound)],
+  // The shared humanoid motion (page/motion.js): its own folder, named by the set's
+  // humanoidMotion for engines, and listed (with its clips' roles) for the studio to preview.
+  const motion = humans.find(({ id }) => id === MOTION_ID);
+  if (motion && selected(MOTION_ID)) {
+    const file = queue(motion.path, `animations/${MOTION_ID}.glb`, false);
+    set.humanoidMotion = file;
+    updates.set(file, {
+      file, ...(motion.names && { names: motion.names }), animations: { idle: 'Idle', walk: 'Walk' },
+      ...own, style: 'cubeclysm', source: 'tools/cubeclysm/page/motion.js',
+    });
+  }
+  const candidates = { characters: ['humans', humans.filter((model) => !model.bound && model.id !== MOTION_ID)],
     zombies: ['archetypes', index.archetypes ?? []], hair: ['hair', index.hair ?? []] };
   for (const [group, [recipe, models]] of Object.entries(candidates)) {
     const dir = `candidates/${group}`;

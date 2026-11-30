@@ -8,6 +8,7 @@ import { block } from './atlas.js';
 import { effects } from './fx.js';
 import { FACE_PX, composeFace } from './faces.js';
 import { HAIR } from './hair.js';
+import { motionClips } from './motion.js';
 import { band, baseColor, blobs, blood, bone, char, css, lichtenberg, rash, fill, garment, meld, muscle, rng, rust, scabs, shade, shadow, shards, skull, stitches, tattoos, tears, veins, wounds } from './paint.js';
 
 /** Body types (metres). `standard` is a 1.75 m adult; the others override what differs. */
@@ -96,7 +97,9 @@ export function buildHumanoid(recipe) {
     add(fore, `forearm.${L}`, C(fw, -b.forearm, 0, b.armD * 0.95), part('forearm'));
     const hand = joint(fore, `hand.${L}`, 0, -b.forearm, 0);
     add(hand, `hand.${L}`, C(b.handW, -b.hand, 0, b.armD * 1.02), part('hand'));
-    arms[L] = { upper, fore, hand };
+    // Where a held item sits (docs/standard.zh.md 2.1): the middle of the closed fist.
+    const grip = joint(hand, `grip.${L}`, 0, -b.hand * 0.55, 0);
+    arms[L] = { upper, fore, hand, grip };
   }
 
   // Legs (a crawler drags two ruined stumps).
@@ -126,10 +129,38 @@ export function buildHumanoid(recipe) {
   // A body that glows all over (an incandescent silhouette).
   if (recipe.glowAll) for (const bl of blocks) bl.glow = true;
   for (const f of recipe.fx ?? []) FX[f](H);
+  jointCaps(H);
   pose(H, recipe.pose ?? (crawler ? 'crawl' : 'stand'));
   blocks.push(...fx.blocks);
   const clip = fx.clip();
-  return { root, blocks, clips: clip ? [clip] : [] };
+  const clips = clip ? [clip] : [];
+  // The shared motion file (motion.js): every clip, sampled on this standing body.
+  if (recipe.motion) clips.push(...motionClips(root, blocks));
+  return { root, blocks, clips };
+}
+
+/**
+ * Joint caps (docs/standard.zh.md, 骨骼): a block at each elbow and knee, on the upper joint,
+ * centred on the bend. At rest it sits wholly inside the limb (a touch narrower than the lower
+ * part, half a width above and below the joint), so nothing changes; bent, it fills the gap the
+ * bend opens, in the lower part's paint (a bare elbow under a T-shirt, a trouser knee). Added
+ * after gear and features, and only where both parts are still there: a torn-off forearm, a
+ * skeleton's bones or a crawler's stumps get none.
+ */
+function jointCaps(H) {
+  const { arms, legs, b, add, part, blocks } = H;
+  const has = (name) => blocks.some((bl) => bl.name === name);
+  const K = 0.97;
+  for (const L of ['L', 'R']) {
+    if (has(`upper_arm.${L}`) && has(`forearm.${L}`)) {
+      const w = b.armW * (b.forearmK ?? 0.95) * K, d = b.armD * 0.95 * K;
+      add(arms[L].upper, `elbow.${L}`, C(w, -b.upperArm - w / 2, -b.upperArm + w / 2, d), part('forearm'));
+    }
+    if (legs[L].shin && has(`thigh.${L}`) && has(`shin.${L}`)) {
+      const w = b.legW * 0.95 * K, d = b.legD * 0.95 * K;
+      add(legs[L].thigh, `knee.${L}`, C(w, -b.thigh - w / 2, -b.thigh + w / 2, d), part('shin'));
+    }
+  }
 }
 
 /** Bulkier clothes (a hazmat suit, a firefighter's coat): every part a little thicker. */

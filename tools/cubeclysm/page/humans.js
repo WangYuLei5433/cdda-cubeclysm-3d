@@ -1,6 +1,8 @@
 // Cubeclysm humans: the player and NPC models (bound to cataclysm-3d's player_* / npc_* ids) and
 // nine survivors to browse and try on. Faces are mixed from the human face parts (faces.js, h_…):
 // eye shapes with a coloured iris, brows, mouths, facial hair and marks, on varied skin tones.
+// Last, the shared humanoid motion (motion.js): a plain standing figure carrying every clip.
+import { MOTION_ID } from './motion.js';
 
 const SKIN = { light: 0xf0cdb0, fair: 0xe4b892, medium: 0xc8946a, tan: 0xa8744e, brown: 0x80563a, dark: 0x5a3c2a };
 const IRIS = { brown: 0x5a3a20, blue: 0x3a6ab0, green: 0x3a8a4a, grey: 0x6a7a8a, hazel: 0x8a6a30, dark: 0x2a1a10 };
@@ -72,5 +74,14 @@ export const HUMANS = [
     face: { eyes: 'h_narrow', brows: 'h_stern', mouth: 'h_gritted', marks: ['h_scar_lip'] },
     outfit: { style: 'leather', top: 0x1e1c1c, sleeves: 'long', pants: 0x2a2a30, shoes: 0x1a1a1a, gloves: 0x1a1a1a, straps: 0x3a3028 },
     wear: { soot: 0.3, blood: 0.2 }, gear: ['faceBandana'],
+  },
+  {
+    // Not a character: the standard body in plain grey work clothes, carrying the shared motion
+    // clips (Idle, Walk, Run, Crouch, Crawl, Hold…) to preview them; engines take the clips.
+    id: MOTION_ID, names: n('人形动作 · 共享动作片段', 'humanoid motion · shared clips', 'движения гуманоида · общие клипы'),
+    motion: true, body: 'standard', pose: 'stand', skin: SKIN.medium, hair: 0x2a2018, hairStyle: 'buzz', eye: IRIS.dark,
+    face: { eyes: 'h_iris', brows: 'h_thick', mouth: 'h_neutral', marks: ['h_nose'] },
+    outfit: { style: 'tshirt', top: 0x8a8e94, sleeves: 'short', pants: 0x5a5e66, shoes: 0x2a2a2e },
+    wear: {},
   },
 ];
