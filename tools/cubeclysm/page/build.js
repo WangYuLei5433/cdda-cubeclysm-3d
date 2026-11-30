@@ -24,6 +24,7 @@ import { ITEM_WORKSHOP } from './item-workshop.js';
 import { ITEM_SUPPLY } from './item-supply.js';
 import { ITEM_MARKET } from './item-market.js';
 import { ITEM_DETAIL } from './item-detail.js';
+import { WEAPONS } from './weapons.js';
 import { CLOTHING } from './clothing.js';
 import { READING_COLLECTION } from './reading-collection.js';
 import { repaintClassicReading } from './classic-reading.js';
@@ -47,7 +48,7 @@ window.buildAll = async (only = null) => {
   const out = [];
   const all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
-  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION);
+  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS);
   const HAIR_NAMES = {
     bald: ['光头', 'bald', 'лысый'], buzz: ['寸头', 'buzz cut', 'ёжик'], short: ['短发', 'short', 'короткие'], messy: ['乱发', 'messy', 'растрёпанные'], spiky: ['刺头', 'spiky', 'торчком'],
     long: ['长发', 'long', 'длинные'], ponytail: ['马尾', 'ponytail', 'хвост'], bob: ['波波头', 'bob', 'каре'], mohawk: ['莫西干', 'mohawk', 'ирокез'], afro: ['爆炸头', 'afro', 'афро'],
@@ -119,11 +120,23 @@ window.buildAll = async (only = null) => {
     const box = new THREE.Box3().setFromObject(root, recipe.preciseBounds);
     const size = box.getSize(new THREE.Vector3());
     if (recipe.longestSide && recipe.group === 'items') {
-      const longest = Math.max(size.x, size.y, size.z);
+      const solid = recipe.centerItem ? new THREE.Box3() : box;
+      if (recipe.centerItem) {
+        for (const part of root.children) {
+          if (!part.name.startsWith('fx_')) solid.expandByObject(part, recipe.preciseBounds);
+        }
+      }
+      const physicalSize = solid.getSize(new THREE.Vector3());
+      const longest = Math.max(physicalSize.x, physicalSize.y, physicalSize.z);
       if (!Number.isFinite(longest) || longest <= 0) throw new Error(`invalid bounds for ${recipe.id}`);
       const scale = recipe.longestSide / longest;
       root.scale.multiplyScalar(scale);
-      root.position.y -= box.min.y * scale;
+      if (recipe.centerItem) {
+        const center = solid.getCenter(new THREE.Vector3());
+        root.position.x -= center.x * scale;
+        root.position.z -= center.z * scale;
+      }
+      root.position.y -= solid.min.y * scale;
       root.updateMatrixWorld(true);
       box.setFromObject(root, recipe.preciseBounds).getSize(size);
     }
