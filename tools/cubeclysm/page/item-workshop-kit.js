@@ -13,7 +13,7 @@ function face(points, normal, side) {
 }
 
 /** Extrude the traced outline of a flat prop, including any actual cutouts. */
-export function cutShape(p, name, boundary, depth, paint, y = 0, holes = []) {
+export function cutShape(p, name, boundary, depth, paint, y = 0, holes = [], material = {}) {
   const asVectors = (points) => points.map(([x, z]) => new Vector2(x, z));
   const contour = asVectors(boundary);
   const cutouts = holes.map(asVectors);
@@ -36,7 +36,7 @@ export function cutShape(p, name, boundary, depth, paint, y = 0, holes = []) {
       faces.push(face(vertices, V(sign * (b.y - a.y), 0, sign * (a.x - b.x)), `edge-${loopIndex}-${i}`));
     }
   }
-  add(p, name, faces, paint);
+  add(p, name, faces, paint, material);
 }
 
 /** Revolve a cross section around Y. Travel up the exterior, over the rim and down the inside. */

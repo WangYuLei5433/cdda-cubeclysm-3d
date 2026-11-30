@@ -23,6 +23,8 @@ import { ITEM_EXPANSION } from './item-expansion.js';
 import { ITEM_WORKSHOP } from './item-workshop.js';
 import { ITEM_SUPPLY } from './item-supply.js';
 import { ITEM_MARKET } from './item-market.js';
+import { ITEM_DETAIL } from './item-detail.js';
+import { CLOTHING } from './clothing.js';
 import { READING_COLLECTION } from './reading-collection.js';
 import { repaintClassicReading } from './classic-reading.js';
 
@@ -45,7 +47,7 @@ window.buildAll = async (only = null) => {
   const out = [];
   const all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
-  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...READING_COLLECTION);
+  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION);
   const HAIR_NAMES = {
     bald: ['光头', 'bald', 'лысый'], buzz: ['寸头', 'buzz cut', 'ёжик'], short: ['短发', 'short', 'короткие'], messy: ['乱发', 'messy', 'растрёпанные'], spiky: ['刺头', 'spiky', 'торчком'],
     long: ['长发', 'long', 'длинные'], ponytail: ['马尾', 'ponytail', 'хвост'], bob: ['波波头', 'bob', 'каре'], mohawk: ['莫西干', 'mohawk', 'ирокез'], afro: ['爆炸头', 'afro', 'афро'],
@@ -114,7 +116,7 @@ window.buildAll = async (only = null) => {
       if (roofNode.children.length) root.add(roofNode);
     }
     root.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(root);
+    const box = new THREE.Box3().setFromObject(root, recipe.preciseBounds);
     const size = box.getSize(new THREE.Vector3());
     if (recipe.longestSide && recipe.group === 'items') {
       const longest = Math.max(size.x, size.y, size.z);
@@ -123,11 +125,11 @@ window.buildAll = async (only = null) => {
       root.scale.multiplyScalar(scale);
       root.position.y -= box.min.y * scale;
       root.updateMatrixWorld(true);
-      box.setFromObject(root).getSize(size);
+      box.setFromObject(root, recipe.preciseBounds).getSize(size);
     }
     // The lowest parts (they should rest on y = 0: feet, or hands on all fours).
     const lows = [];
-    root.traverse((o) => { if (o.isMesh && !/fx_/.test(o.parent?.name ?? '')) lows.push([+new THREE.Box3().setFromObject(o).min.y.toFixed(3), o.name]); });
+    root.traverse((o) => { if (o.isMesh && !/fx_/.test(o.parent?.name ?? '')) lows.push([+new THREE.Box3().setFromObject(o, recipe.preciseBounds).min.y.toFixed(3), o.name]); });
     const low = [...new Map(lows.sort((p, q) => p[0] - q[0]).map(([y, n]) => [n, y])).entries()].slice(0, 4).map(([n, y]) => `${n} ${y}`);
     let triangles = 0;
     root.traverse((o) => { if (o.isMesh) triangles += o.geometry.attributes.position.count / 3; });
