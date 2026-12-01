@@ -356,7 +356,8 @@ function mask(p,d) {
 }
 
 function goggles(p,d) {
-  if (d.id==='sunglasses_bifocal') return wear.glasses(p,d);
+  // Spectacles with temples (common-loot-wear.js glasses()): bifocal sunglasses, AR glasses.
+  if (d.id==='sunglasses_bifocal' || d.id.startsWith('ar_glasses')) return wear.glasses(p,d);
   const swim = d.id==='goggles_swim';
   const safety = d.id==='glasses_safety';
   const paint = plasticP(swim?0x47798b:safety?0x8fadb0:0x333a42);

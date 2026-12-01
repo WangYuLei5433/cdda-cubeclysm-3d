@@ -3,6 +3,7 @@ import { bevel, clothP, cyl, front, GLASS, label, paperP, path, plasticP, rubber
 import { cutShape, oval, profile } from './item-workshop-kit.js';
 import { supplyWear } from './item-supply-wear.js';
 import { workshopWear } from './item-workshop-wear.js';
+import { wear } from './common-loot-wear.js';
 
 const silver=steelP(0xb1b4b2);
 const gold=steelP(0xc0a265);
@@ -384,6 +385,8 @@ function face(p,d) {
     path(p,'headband',[[-.32,.071,.08],[-.342,.061,.246],[-.181,.056,.354],[.186,.057,.352],[.343,.061,.242],[.323,.07,.08]],.024,black);
     return;
   }
+  // "A pair of thin, round sunglasses": spectacles with temples (common-loot-wear.js glasses()).
+  if (id==='altered_sunglasses') return wear.glasses(p,d);
   if (shape==='goggles') {
     const sunglass=id==='altered_sunglasses', correction=id==='insert_vision_correction';
     const n=id==='advanced_gpnvg'?4:2;

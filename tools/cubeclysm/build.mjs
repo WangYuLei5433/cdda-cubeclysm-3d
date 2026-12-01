@@ -49,6 +49,8 @@ try {
     console.log(`${(bytes.length / 1024).toFixed(0).padStart(6)} KB  ${path}`);
   });
   await page.goto(`${origin}/page/index.html`);
+  // The page's modules may still be loading data (worn.js reads worn-data.json) after `load`.
+  await page.waitForFunction(() => typeof window.buildAll === 'function' && typeof window.seedFaces === 'function', null, { timeout: 120_000 });
   // Face parts: seeded from faces.js the first time (or with --seed-faces); after that the PNGs
   // in tools/cubeclysm/faces/ are the source, so repainted parts are kept.
   // Parts new in faces.js are seeded every build; existing PNGs are kept (unless --seed-faces),
@@ -75,8 +77,12 @@ try {
   const indexFile = join(OUT, 'index.json');
   const prev = only && existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { models: [], archetypes: [] };
   const merge = (old, now) => [...old.filter((m) => !now.some((n) => n.id === m.id)), ...now];
-  writeFileSync(indexFile, `${JSON.stringify({ style: 'cubeclysm', models: merge(prev.models, built.filter((m) => m.group === 'zombies')), archetypes: merge(prev.archetypes ?? [], built.filter((m) => m.group === 'archetypes')), hair: merge(prev.hair ?? [], built.filter((m) => m.group === 'hair')), humans: merge(prev.humans ?? [], built.filter((m) => m.group === 'humans')), terrain: merge(prev.terrain ?? [], built.filter((m) => m.group === 'terrain')), furniture: merge(prev.furniture ?? [], built.filter((m) => m.group === 'furniture')), vehicles: merge(prev.vehicles ?? [], built.filter((m) => m.group === 'vehicles')), items: merge(prev.items ?? [], built.filter((m) => m.group === 'items')), fields: merge(prev.fields ?? [], built.filter((m) => m.group === 'fields')), traps: merge(prev.traps ?? [], built.filter((m) => m.group === 'traps')) }, null, 2)}\n`);
-  for (const m of built) console.log(`${m.id.padEnd(22)} ${m.size.join(' × ')} m  ${m.triangles} triangles  [${m.gear.join(', ')}]`);
+  writeFileSync(indexFile, `${JSON.stringify({ style: 'cubeclysm', models: merge(prev.models, built.filter((m) => m.group === 'zombies')), archetypes: merge(prev.archetypes ?? [], built.filter((m) => m.group === 'archetypes')), hair: merge(prev.hair ?? [], built.filter((m) => m.group === 'hair')), humans: merge(prev.humans ?? [], built.filter((m) => m.group === 'humans')), terrain: merge(prev.terrain ?? [], built.filter((m) => m.group === 'terrain')), furniture: merge(prev.furniture ?? [], built.filter((m) => m.group === 'furniture')), vehicles: merge(prev.vehicles ?? [], built.filter((m) => m.group === 'vehicles')), items: merge(prev.items ?? [], built.filter((m) => m.group === 'items')), fields: merge(prev.fields ?? [], built.filter((m) => m.group === 'fields')), traps: merge(prev.traps ?? [], built.filter((m) => m.group === 'traps')), worn: merge(prev.worn ?? [], built.filter((m) => m.group === 'worn')), look: merge(prev.look ?? [], built.filter((m) => m.group === 'look')), lookPalette: await page.evaluate(() => window.lookPalette()) }, null, 2)}\n`);
+  for (const m of built.filter((b) => b.group !== 'worn' && b.group !== 'look')) console.log(`${m.id.padEnd(22)} ${m.size.join(' × ')} m  ${m.triangles} triangles  [${m.gear.join(', ')}]`);
+  const worn = built.filter((b) => b.group === 'worn');
+  if (worn.length) console.log(`${worn.length} worn layers (${worn.filter((w) => w.worn?.made).length} hand-made)`);
+  const looks = built.filter((b) => b.group === 'look');
+  if (looks.length) console.log(`${looks.length} looks`);
   console.log('Bind a batch with npm run bind -- --only id[,id...].');
 } finally {
   await browser.close();

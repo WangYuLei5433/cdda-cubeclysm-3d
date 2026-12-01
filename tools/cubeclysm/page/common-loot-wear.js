@@ -274,21 +274,52 @@ function pair(p,d) {
   }
 }
 
+// Glasses lying folded: a frame round each lens, a bridge, a hinge at each outer top corner and
+// the temples folded back behind the lenses toward the middle (one above the other, so they
+// cross), each ending in a bent earpiece. Round wire frames for the strange sunglasses ("thin,
+// round", baleful orange); AR glasses have a thick display brow, electronics on the temples and
+// a camera on the rim.
 function glasses(p,d) {
-  const dark=d.id.includes('sun') || d.id.startsWith('fitover');
-  const wide=d.id.startsWith('fitover')?.032:.027;
-  const frame=plasticP(dark?0x4a3f35:shade(d.color,.72));
+  const i=d.id, sun=i.includes('sun'), fit=i.startsWith('fitover'), round=i==='altered_sunglasses', ar=i.startsWith('ar_glasses');
+  const lw=fit?.058:round?.044:.05, lh=fit?.04:round?.04:.032, gap=.015, t=.0035, dz=.004, y0=.006;
+  const frameHex=round?0xb8b8b4:ar?0x30363c:fit?0x3a3a3a:sun?0x2a2622:i==='glasses_reading'?0x6a4a2a:0x2a2a2e;
+  const frame=round?steelP(frameHex):plasticP(frameHex);
+  const lens=flat(round?0xc8743e:ar?0x8ab4bc:sun?0x3e4a4c:0xa8c4cc);
   for (const s of [-1,1]) {
-    const c=s*.039;
-    const paint=flat(dark?0x556669:0xb4c9c7);
-    bevel(p,`lens ${s}`,[c-wide,.004,-.006,c+wide,.038,.001],.002,paint,GLASS);
-    path(p,`lens rim ${s}`,[[c-wide,.008,-.007],[c-wide,.038,-.007],[c+wide,.038,-.007],[c+wide,.008,-.007],[c-wide,.008,-.007]],.0024,frame);
-    path(p,`folded temple ${s}`,[[s*.065,.032,0],[s*.062,.029,.035],[s*.038,.012,.058],[s*.014,.008,.062]],.0026,frame);
-    if (d.id.includes('bifocal')) {
-      p.box(`bifocal line ${s}`,[c-wide+.007,.014,-.007,c+wide-.007,.0148,-.0065],flat(0x789294));
+    const cx=s*(gap/2+lw/2), x0=cx-lw/2, x1=cx+lw/2, y1=y0+lh;
+    const near=s>0?x0:x1, far=s>0?x1:x0;
+    if (round) {
+      const r=lw/2, cy=y0+lh/2, ring=[];
+      for (let k=0;k<=16;k++) { const a=k/16*Math.PI*2; ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r,0]); }
+      cyl(p,`lens ${s}`,'z',[cx,cy,0],r-.001,.0024,16,lens,GLASS);
+      path(p,`round rim ${s}`,ring,.0016,frame);
+    } else {
+      p.box(`lens ${s}`,[x0+t*.6,y0+t*.6,-.0012,x1-t*.6,y1-t*.6,.0012],lens,GLASS);
+      p.box(`rim top ${s}`,[x0,y1-(ar?t*2.4:t),-dz/2-(ar?.002:0),x1,y1,dz/2],frame);
+      p.box(`rim bottom ${s}`,[x0+t*.5,y0,-dz/2,x1-t*.5,y0+t*.8,dz/2],frame);
+      p.box(`rim nose ${s}`,[Math.min(near,near+s*t),y0+t*.5,-dz/2,Math.max(near,near+s*t),y1-t*.5,dz/2],frame);
+      p.box(`rim side ${s}`,[Math.min(far,far-s*t),y0+t*.5,-dz/2,Math.max(far,far-s*t),y1-t*.5,dz/2],frame);
     }
+    if (i.includes('bifocal')) p.box(`bifocal line ${s}`,[x0+t,y0+lh*.34,.0012,x1-t,y0+lh*.34+.0012,.0016],flat(0x789294));
+    // The hinge, out of the outer top corner and back; the temple folded behind the lenses.
+    const hy=round?y0+lh*.6:y1-t*1.4, ty=hy-(s>0?0:.006), zt=dz/2+.004;
+    p.box(`hinge ${s}`,[Math.min(far,far+s*.004),hy-.003,dz/2-.001,Math.max(far,far+s*.004),hy+.003,zt+.002],frame);
+    const end=-s*(lw*.75);
+    if (s<0) p.box(`temple drop ${s}`,[far-.002+s*.002,ty,zt,far+.002+s*.002,hy,zt+.0022],frame);
+    p.box(`temple ${s}`,[Math.min(far+s*.004,end),ty-.0018,zt,Math.max(far+s*.004,end),ty+(ar?.004:.0018),zt+(ar?.004:.0022)],frame);
+    p.box(`earpiece ${s}`,[Math.min(end,end+s*.003),ty-.014,zt,Math.max(end,end+s*.003),ty+.0018,zt+.0022],frame);
+    // AR: the electronics in the temple, near the hinge.
+    if (ar) p.box(`temple electronics ${s}`,[Math.min(far+s*.004,far-s*.022),ty-.004,zt-.001,Math.max(far+s*.004,far-s*.022),ty+.006,zt+.006],frame);
   }
-  tube(p,'bridge',V(-.017,.033,-.006),V(.017,.033,-.006),.0025,.0025,8,frame);
+  const bridgeY=round?y0+lh*.62:y0+lh-t*1.6;
+  p.box('bridge',[-gap/2-.001,bridgeY,-dz/2,gap/2+.001,bridgeY+t*1.2,dz/2],frame);
+  for (const s of [-1,1]) p.box(`nose pad ${s}`,[s*gap/2-.002,y0+lh*.32,dz/2-.0005,s*gap/2+.002,y0+lh*.5,dz/2+.0025],flat(0x8a9494));
+  if (ar) {
+    // The camera on the rim (over the right lens, as worn), its lens looking forward.
+    const x=-(gap/2+lw*.85), y=y0+lh;
+    p.box('rim camera',[x-.006,y-.004,-dz/2-.006,x+.006,y+.005,dz/2],frame);
+    cyl(p,'camera lens','z',[x,y,-dz/2-.0065],.0028,.0015,8,flat(0x1a2a3a));
+  }
 }
 
 function jewelry(p,d) {

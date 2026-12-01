@@ -24,6 +24,31 @@ const B = (id, desc, o) => ({ id, desc, build: (p) => book(p, o) });
 const F = (id, desc, { color, knit = false, denim = false, ...o }) => ({ id, desc, build: (p) => folded(p, { color, paint: knit ? knitP(color) : denim ? denimP(color) : clothP(color), ...o }) });
 const S = (id, desc) => ({ id, desc, build: (p) => drawShorts(p,id) });
 
+/**
+ * The household flashlight (CDDA flashlight / flashlight_on: "A typical household flashlight with
+ * a plastic handle, powered by batteries", 136 mm, 121 ml, plastic and aluminium, blue). Lying on
+ * its side along +x, head at +x: a ribbed blue handle with a black rubber tail cap and a lanyard
+ * ring, a rubber switch on top, an aluminium head flaring out to the bezel, the lens. Off: clear
+ * glass over a dull reflector; on: lens and bulb glowing warm white. The handle block is named
+ * "grip" and the lens end "head"/"lens", so the hand holds it by the handle, pointing the light.
+ */
+function drawFlashlight(p, on) {
+  const BLUE = 0x2456a8, RUBBER = 0x1c1c1e, ALU = 0xb4b8be, y = .0225;
+  const ribs = (ctx, x, yy, w, h) => { fill(ctx, x, yy, w, h, BLUE); for (let k = 2; k < w; k += 5) fill(ctx, x + k, yy, 2, h, shade(BLUE, .78)); };
+  cyl(p, 'tail', 'x', [-.0635, y, 0], .0148, .009, 12, plasticP(RUBBER));
+  loop(p, 'lanyard', [-.071, y, 0], .005, .0012, flat(RUBBER), {}, 6);
+  cyl(p, 'grip', 'x', [-.0185, y, 0], .0152, .081, 12, ribs);
+  cyl(p, 'collar', 'x', [.024, y, 0], .0156, .006, 12, flat(shade(BLUE, .7)));
+  bevel(p, 'switch', [.006, y + .0142, -.0055, .019, y + .0182, .0055], .0015, flat(RUBBER));
+  cyl(p, 'head', 'x', [.038, y, 0], .016, .022, 12, steelP(ALU), STEEL, .0215);
+  cyl(p, 'bezel', 'x', [.0575, y, 0], .0225, .017, 12, steelP(shade(ALU, .9)), STEEL);
+  // The lens face: the reflector behind it, the bulb in the middle.
+  const lens = on ? 0xfff2c8 : 0xa8b8c0, glow = { glow: on };
+  cyl(p, 'lens', 'x', [.0665, y, 0], .019, .0015, 12, flat(lens), glow);
+  cyl(p, 'reflector', 'x', [.0671, y, 0], .011, .0008, 12, flat(on ? 0xfffae6 : 0x8a9096), glow);
+  cyl(p, 'bulb', 'x', [.0676, y, 0], .0035, .0008, 8, flat(on ? 0xffffff : 0xd8d4c4), glow);
+}
+
 const RECIPES = [
   // Books --------------------------------------------------------------------------------------
   B('novel_drama', 'A real book for real adults.  (Paperback, 18 cm, 662 ml.)', { ...NOVEL, T: thick(662), color: 0x6a3a5a, motif: disc(0xe8c8a0) }),
@@ -375,12 +400,8 @@ const RECIPES = [
     for (const z of [-.02, .005]) bevel(p, `bay${z}`, [-.045, .029, z, .045, .031, z + .015], .001, flat(0x2a2a2c));
     tube(p, 'cord', V(.06, .01, 0), V(.16, .005, .04), .003, .003, 5, flat(0x1e1e20));
   } },
-  { id: 'flashlight', desc: 'A typical household flashlight with a plastic handle, powered by batteries.  (Longest side 136 mm, blue, lying.)', build: (p) => {
-    cyl(p, 'body', 'x', [-.02, .016, 0], .016, .1, 10, plasticP(0x2a5ab0));
-    cyl(p, 'head', 'x', [.05, .022, 0], .022, .036, 10, plasticP(0x2a5ab0), {}, .022);
-    cyl(p, 'lens', 'x', [.0685, .022, 0], .018, .002, 10, flat(0xf0f0d8), { glow: true });
-    bevel(p, 'switch', [-.01, .03, -.005, .01, .034, .005], .001, flat(0x1e1e20));
-  } },
+  { id: 'flashlight', desc: 'A typical household flashlight with a plastic handle, powered by batteries.  (Longest side 136 mm, blue, lying; switched off: a clear lens over a dark reflector.)', build: (p) => drawFlashlight(p, false) },
+  { id: 'flashlight_on', desc: 'flashlight (on): the same household flashlight switched on (CDDA light 300).  (The lens and bulb glow warm white.)', build: (p) => drawFlashlight(p, true) },
 ];
 
 export const ITEMS2 = RECIPES.map((r) => ({ ...r, dir: 'items', ppm: 512, source: 'tools/cubeclysm/page/items2.js' }));

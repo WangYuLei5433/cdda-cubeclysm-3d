@@ -184,7 +184,7 @@ export const ITEM_MARKET_DATA = {
     ["military_papr_mask", "military respirator mask (PAPR)", "军用呼吸面罩（PAPR）", 1536, 270, "565b60", "mask"],
     ["outsert_breach", "breach outsert lens", "突击外置镜片", 36, 170, "a8afaa", "shield"],
     ["advanced_gpnvg", "panoramic night vision goggles", "全景夜视仪", 1600, 0, "565b60", "goggles"],
-    ["altered_sunglasses", "strange sunglasses", "太阳镜（奇异款）", 250, 0, "565b60", "goggles"],
+    ["altered_sunglasses", "strange sunglasses", "太阳镜（奇异款）", 250, 125, "565b60", "goggles"],
     ["goggles_nv", "light amp goggles", "微光护目镜", 1000, 0, "565b60", "goggles"],
     ["military_nvg", "night vision goggles", "夜视仪", 1200, 0, "565b60", "goggles"],
     ["santa_beard", "white beard", "白色假胡子", 150, 0, "e5dfd2", "mask"],

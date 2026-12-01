@@ -75,6 +75,19 @@ export const HUMANS = [
     outfit: { style: 'leather', top: 0x1e1c1c, sleeves: 'long', pants: 0x2a2a30, shoes: 0x1a1a1a, gloves: 0x1a1a1a, straps: 0x3a3028 },
     wear: { soot: 0.3, blood: 0.2 }, gear: ['faceBandana'],
   },
+  // The wardrobe's bases (docs/standard.zh.md 2.2): the player's and NPCs' bodies with nothing on,
+  // no detail but the face and hair. An engine dresses them in what the character wears, from the
+  // worn layers (worn.js): painted onto these blocks, 3D pieces hung on the joints.
+  {
+    id: 'human_male_nude', wardrobeBase: 'male', names: n('人体 · 男（裸体基础）', 'human body · male (bare base)', 'тело · мужское (основа)'), body: 'standard', pose: 'stand', skin: SKIN.fair, hair: 0x4a3020, hairStyle: 'short', eye: IRIS.brown,
+    face: { eyes: 'h_iris', brows: 'h_thick', mouth: 'h_neutral', marks: ['h_nose'] },
+    outfit: { style: 'nude', shoes: SKIN.fair }, wear: {},
+  },
+  {
+    id: 'human_female_nude', wardrobeBase: 'female', names: n('人体 · 女（裸体基础）', 'human body · female (bare base)', 'тело · женское (основа)'), body: 'female', pose: 'stand', skin: SKIN.medium, hair: 0x2a1a12, hairStyle: 'ponytail', eye: IRIS.green,
+    face: { eyes: 'h_lashes', brows: 'h_arched', mouth: 'h_lips', marks: ['h_nose'] },
+    outfit: { style: 'nude', shoes: SKIN.medium }, wear: {},
+  },
   {
     // Not a character: the standard body in plain grey work clothes, carrying the shared motion
     // clips (Idle, Walk, Run, Crouch, Crawl, Hold…) to preview them; engines take the clips.

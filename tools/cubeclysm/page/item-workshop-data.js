@@ -114,8 +114,8 @@ export const ITEM_WORKSHOP_DATA = {
   glasses: [
     ["glasses_safety", "safety glasses", "塑料护目镜", 250, 0, "b0b2ad", "standard"],
     ["goggles_swim", "swim goggles", "泳镜", 250, 0, "76a7ba", "standard"],
-    ["ar_glasses_advanced", "advanced AR glasses", "高级AR眼镜", 750, 0, "b0b2ad", "standard"],
-    ["sunglasses_bifocal", "bifocal sunglasses", "太阳镜（双光）", 250, 0, "53565c", "standard"],
+    ["ar_glasses_advanced", "advanced AR glasses", "高级AR眼镜", 750, 145, "b0b2ad", "standard"],
+    ["sunglasses_bifocal", "bifocal sunglasses", "太阳镜（双光）", 250, 125, "53565c", "standard"],
   ],
   gloves: [
     ["gloves_rubber", "rubber gloves (pair)", "橡胶手套（一对）", 250, 0, "d3aa5b", "standard"],

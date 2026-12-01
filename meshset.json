@@ -5,6 +5,7 @@
   "vehicleParts": "models/cubeclysm/vehicles/variants.json",
   "humanoidMotion": "models/cubeclysm/animations/humanoid_motion.glb",
   "itemGrips": "models/cubeclysm/grips.json",
+  "wardrobe": {"base":{"male":"models/cubeclysm/characters/human_male_nude.glb","female":"models/cubeclysm/characters/human_female_nude.glb"},"worn":"models/cubeclysm/worn/index.json","look":"models/cubeclysm/look/index.json"},
   "models": [
     {"id":["player_male","npc_male"],"file":"models/cubeclysm/characters/human_male.glb","author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"},
     {"id":["player_female","npc_female"],"file":"models/cubeclysm/characters/human_female.glb","author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"},
@@ -6202,6 +6203,7 @@
     {"id":"tool_rocket_candy_act","file":"models/cubeclysm/items/tool_rocket_candy_act.glb","preserveOrigin":true,"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","source":"tools/cubeclysm/page/weapons.js","style":"cubeclysm"},
     {"id":"tool_rocket_candy_primed","file":"models/cubeclysm/items/tool_rocket_candy_primed.glb","preserveOrigin":true,"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","source":"tools/cubeclysm/page/weapons.js","style":"cubeclysm"},
     {"id":"warlord_gasbomb_act","file":"models/cubeclysm/items/warlord_gasbomb_act.glb","preserveOrigin":true,"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","source":"tools/cubeclysm/page/weapons.js","style":"cubeclysm"},
+    {"id":"flashlight_on","file":"models/cubeclysm/items/flashlight_on.glb","preserveOrigin":true,"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","source":"tools/cubeclysm/page/items2.js","style":"cubeclysm"},
     {"file":"models/cubeclysm/candidates/characters/survivor_daughter.glb","names":{"zh_CN":"幸存者 · 女儿","en":"survivor · daughter","ru":"выживший · дочь"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"},
     {"file":"models/cubeclysm/candidates/characters/survivor_elder.glb","names":{"zh_CN":"幸存者 · 老人","en":"survivor · elder","ru":"выживший · старик"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"},
     {"file":"models/cubeclysm/candidates/characters/survivor_father.glb","names":{"zh_CN":"幸存者 · 父亲","en":"survivor · father","ru":"выживший · отец"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"},
@@ -6257,6 +6259,8 @@
     {"file":"models/cubeclysm/candidates/hair/hair_topknot.glb","names":{"zh_CN":"发型 · 发髻","en":"hair · top knot","ru":"причёска · узел"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/hair.js"},
     {"file":"models/cubeclysm/candidates/hair/hair_undercut.glb","names":{"zh_CN":"发型 · 削边","en":"hair · undercut","ru":"причёска · андеркат"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/hair.js"},
     {"file":"models/cubeclysm/candidates/hair/hair_wild.glb","names":{"zh_CN":"发型 · 狂野长发","en":"hair · wild","ru":"причёска · дикие"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/hair.js"},
-    {"file":"models/cubeclysm/animations/humanoid_motion.glb","names":{"zh_CN":"人形动作 · 共享动作片段","en":"humanoid motion · shared clips","ru":"движения гуманоида · общие клипы"},"animations":{"idle":"Idle","walk":"Walk"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/motion.js"}
+    {"file":"models/cubeclysm/animations/humanoid_motion.glb","names":{"zh_CN":"人形动作 · 共享动作片段","en":"humanoid motion · shared clips","ru":"движения гуманоида · общие клипы"},"animations":{"idle":"Idle","walk":"Walk"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/motion.js"},
+    {"file":"models/cubeclysm/characters/human_male_nude.glb","names":{"zh_CN":"人体 · 男（裸体基础）","en":"human body · male (bare base)","ru":"тело · мужское (основа)"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"},
+    {"file":"models/cubeclysm/characters/human_female_nude.glb","names":{"zh_CN":"人体 · 女（裸体基础）","en":"human body · female (bare base)","ru":"тело · женское (основа)"},"author":"cdda-cubeclysm-3d contributors","license":"CC-BY-SA-3.0","style":"cubeclysm","source":"tools/cubeclysm/page/humans.js"}
   ]
 }

@@ -26,6 +26,8 @@ import { ITEM_MARKET } from './item-market.js';
 import { ITEM_DETAIL } from './item-detail.js';
 import { WEAPONS } from './weapons.js';
 import { CLOTHING } from './clothing.js';
+import { COLORS as WORN_COLORS, WORN } from './worn.js';
+import { HAIR_COLORS, HAIR_REF, LOOKS, SKINS, EYES } from './look.js';
 import { READING_COLLECTION } from './reading-collection.js';
 import { repaintClassicReading } from './classic-reading.js';
 
@@ -43,12 +45,19 @@ window.seedFaces = () => {
   return { files, manifest: manifest() };
 };
 
+/** The looks' palettes, for the look index (bind.mjs). */
+window.lookPalette = () => ({ hairRef: HAIR_REF, hairColors: HAIR_COLORS, skins: SKINS, eyes: EYES, cloth: WORN_COLORS });
+
 window.buildAll = async (only = null) => {
   await loadFaces('/faces/');
   const out = [];
   const all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
   all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS);
+  // Worn layers (worn.js): each wearable as it looks on the body, for the wardrobe.
+  all.push(...WORN);
+  // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
+  all.push(...LOOKS);
   const HAIR_NAMES = {
     bald: ['光头', 'bald', 'лысый'], buzz: ['寸头', 'buzz cut', 'ёжик'], short: ['短发', 'short', 'короткие'], messy: ['乱发', 'messy', 'растрёпанные'], spiky: ['刺头', 'spiky', 'торчком'],
     long: ['长发', 'long', 'длинные'], ponytail: ['马尾', 'ponytail', 'хвост'], bob: ['波波头', 'bob', 'каре'], mohawk: ['莫西干', 'mohawk', 'ирокез'], afro: ['爆炸头', 'afro', 'афро'],
@@ -73,7 +82,9 @@ window.buildAll = async (only = null) => {
   if (missing?.length) throw new Error(`No Cubeclysm recipe for ${missing.join(', ')}`);
   for (const recipe of selected) {
     let root, blocks, clips;
-    if (recipe.build) {
+    let afterBake = null;
+    if (recipe.wornBuild) ({ root, blocks, clips, afterBake } = recipe.wornBuild());
+    else if (recipe.build) {
       // Props (props.js): blocks only, no rig; a prop may set p.clip (fields: the looping FX clip).
       const p = new Prop(recipe.id, recipe.ppm);
       recipe.build(p);
@@ -82,6 +93,7 @@ window.buildAll = async (only = null) => {
       clips = p.clip ? [p.clip] : [];
     } else ({ root, blocks, clips } = buildHumanoid(recipe));
     const atlas = bake(blocks);
+    afterBake?.();
     if (recipe.batchMesh) {
       // These static models share an opaque atlas. Batch their facets for forest instancing.
       const meshes = root.children;
@@ -148,13 +160,15 @@ window.buildAll = async (only = null) => {
     root.traverse((o) => { if (o.isMesh) triangles += o.geometry.attributes.position.count / 3; });
     const glb = new Uint8Array(await exporter.parseAsync(root, { binary: true, animations: clips }));
     await window.save(`${recipe.group}/${recipe.id}.glb`, b64(glb));
-    // The atlas ×8, to repaint (the glb keeps the real resolution).
-    const big = document.createElement('canvas');
-    big.width = atlas.width * 4; big.height = atlas.height * 4;
-    const ctx = big.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(atlas, 0, 0, big.width, big.height);
-    await window.save(`${recipe.group}/${recipe.id}.png`, big.toDataURL('image/png').split(',')[1]);
+    // The atlas ×8, to repaint (the glb keeps the real resolution). Not for the thousands of worn layers.
+    if (recipe.group !== 'worn' && recipe.group !== 'look') {
+      const big = document.createElement('canvas');
+      big.width = atlas.width * 4; big.height = atlas.height * 4;
+      const ctx = big.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(atlas, 0, 0, big.width, big.height);
+      await window.save(`${recipe.group}/${recipe.id}.png`, big.toDataURL('image/png').split(',')[1]);
+    }
     // Faces an engine may use on its own geometry (atlas rects, see bake()):
     //  - a wall that is one plain block (no 3D features): its face and its top (the wall's
     //    section), for connected walls thinner than a tile;
@@ -162,7 +176,7 @@ window.buildAll = async (only = null) => {
     const slab = blocks.find((b) => b.name === 'tile');
     const surfaceFaces = recipe.surface === 'wall' && blocks.length === 1 && blocks[0].name === 'wall' ? { side: blocks[0].atlasRects.front, top: blocks[0].atlasRects.top }
       : (recipe.surface === 'floor' || recipe.surface === 'roof') && slab ? { top: slab.atlasRects.top } : undefined;
-    out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, field: recipe.field, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
+    out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
   }
   return out;
 };

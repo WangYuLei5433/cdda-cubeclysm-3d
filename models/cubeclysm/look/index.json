@@ -1,0 +1,216 @@
+{
+ "bodies": {
+  "male": {
+   "SKIN_PINK": {
+    "brown": "look/body_male_SKIN_PINK_brown.glb",
+    "blue": "look/body_male_SKIN_PINK_blue.glb",
+    "green": "look/body_male_SKIN_PINK_green.glb",
+    "hazel": "look/body_male_SKIN_PINK_hazel.glb",
+    "amber": "look/body_male_SKIN_PINK_amber.glb",
+    "gray": "look/body_male_SKIN_PINK_gray.glb"
+   },
+   "SKIN_LIGHT": {
+    "brown": "look/body_male_SKIN_LIGHT_brown.glb",
+    "blue": "look/body_male_SKIN_LIGHT_blue.glb",
+    "green": "look/body_male_SKIN_LIGHT_green.glb",
+    "hazel": "look/body_male_SKIN_LIGHT_hazel.glb",
+    "amber": "look/body_male_SKIN_LIGHT_amber.glb",
+    "gray": "look/body_male_SKIN_LIGHT_gray.glb"
+   },
+   "SKIN_MEDIUM": {
+    "brown": "look/body_male_SKIN_MEDIUM_brown.glb",
+    "blue": "look/body_male_SKIN_MEDIUM_blue.glb",
+    "green": "look/body_male_SKIN_MEDIUM_green.glb",
+    "hazel": "look/body_male_SKIN_MEDIUM_hazel.glb",
+    "amber": "look/body_male_SKIN_MEDIUM_amber.glb",
+    "gray": "look/body_male_SKIN_MEDIUM_gray.glb"
+   },
+   "SKIN_TAN": {
+    "brown": "look/body_male_SKIN_TAN_brown.glb",
+    "blue": "look/body_male_SKIN_TAN_blue.glb",
+    "green": "look/body_male_SKIN_TAN_green.glb",
+    "hazel": "look/body_male_SKIN_TAN_hazel.glb",
+    "amber": "look/body_male_SKIN_TAN_amber.glb",
+    "gray": "look/body_male_SKIN_TAN_gray.glb"
+   },
+   "SKIN_DARK": {
+    "brown": "look/body_male_SKIN_DARK_brown.glb",
+    "blue": "look/body_male_SKIN_DARK_blue.glb",
+    "green": "look/body_male_SKIN_DARK_green.glb",
+    "hazel": "look/body_male_SKIN_DARK_hazel.glb",
+    "amber": "look/body_male_SKIN_DARK_amber.glb",
+    "gray": "look/body_male_SKIN_DARK_gray.glb"
+   },
+   "ALBINO": {
+    "brown": "look/body_male_ALBINO_brown.glb",
+    "blue": "look/body_male_ALBINO_blue.glb",
+    "green": "look/body_male_ALBINO_green.glb",
+    "hazel": "look/body_male_ALBINO_hazel.glb",
+    "amber": "look/body_male_ALBINO_amber.glb",
+    "gray": "look/body_male_ALBINO_gray.glb"
+   },
+   "PALE": {
+    "brown": "look/body_male_PALE_brown.glb",
+    "blue": "look/body_male_PALE_blue.glb",
+    "green": "look/body_male_PALE_green.glb",
+    "hazel": "look/body_male_PALE_hazel.glb",
+    "amber": "look/body_male_PALE_amber.glb",
+    "gray": "look/body_male_PALE_gray.glb"
+   },
+   "SUNBURN": {
+    "brown": "look/body_male_SUNBURN_brown.glb",
+    "blue": "look/body_male_SUNBURN_blue.glb",
+    "green": "look/body_male_SUNBURN_green.glb",
+    "hazel": "look/body_male_SUNBURN_hazel.glb",
+    "amber": "look/body_male_SUNBURN_amber.glb",
+    "gray": "look/body_male_SUNBURN_gray.glb"
+   }
+  },
+  "female": {
+   "SKIN_PINK": {
+    "brown": "look/body_female_SKIN_PINK_brown.glb",
+    "blue": "look/body_female_SKIN_PINK_blue.glb",
+    "green": "look/body_female_SKIN_PINK_green.glb",
+    "hazel": "look/body_female_SKIN_PINK_hazel.glb",
+    "amber": "look/body_female_SKIN_PINK_amber.glb",
+    "gray": "look/body_female_SKIN_PINK_gray.glb"
+   },
+   "SKIN_LIGHT": {
+    "brown": "look/body_female_SKIN_LIGHT_brown.glb",
+    "blue": "look/body_female_SKIN_LIGHT_blue.glb",
+    "green": "look/body_female_SKIN_LIGHT_green.glb",
+    "hazel": "look/body_female_SKIN_LIGHT_hazel.glb",
+    "amber": "look/body_female_SKIN_LIGHT_amber.glb",
+    "gray": "look/body_female_SKIN_LIGHT_gray.glb"
+   },
+   "SKIN_MEDIUM": {
+    "brown": "look/body_female_SKIN_MEDIUM_brown.glb",
+    "blue": "look/body_female_SKIN_MEDIUM_blue.glb",
+    "green": "look/body_female_SKIN_MEDIUM_green.glb",
+    "hazel": "look/body_female_SKIN_MEDIUM_hazel.glb",
+    "amber": "look/body_female_SKIN_MEDIUM_amber.glb",
+    "gray": "look/body_female_SKIN_MEDIUM_gray.glb"
+   },
+   "SKIN_TAN": {
+    "brown": "look/body_female_SKIN_TAN_brown.glb",
+    "blue": "look/body_female_SKIN_TAN_blue.glb",
+    "green": "look/body_female_SKIN_TAN_green.glb",
+    "hazel": "look/body_female_SKIN_TAN_hazel.glb",
+    "amber": "look/body_female_SKIN_TAN_amber.glb",
+    "gray": "look/body_female_SKIN_TAN_gray.glb"
+   },
+   "SKIN_DARK": {
+    "brown": "look/body_female_SKIN_DARK_brown.glb",
+    "blue": "look/body_female_SKIN_DARK_blue.glb",
+    "green": "look/body_female_SKIN_DARK_green.glb",
+    "hazel": "look/body_female_SKIN_DARK_hazel.glb",
+    "amber": "look/body_female_SKIN_DARK_amber.glb",
+    "gray": "look/body_female_SKIN_DARK_gray.glb"
+   },
+   "ALBINO": {
+    "brown": "look/body_female_ALBINO_brown.glb",
+    "blue": "look/body_female_ALBINO_blue.glb",
+    "green": "look/body_female_ALBINO_green.glb",
+    "hazel": "look/body_female_ALBINO_hazel.glb",
+    "amber": "look/body_female_ALBINO_amber.glb",
+    "gray": "look/body_female_ALBINO_gray.glb"
+   },
+   "PALE": {
+    "brown": "look/body_female_PALE_brown.glb",
+    "blue": "look/body_female_PALE_blue.glb",
+    "green": "look/body_female_PALE_green.glb",
+    "hazel": "look/body_female_PALE_hazel.glb",
+    "amber": "look/body_female_PALE_amber.glb",
+    "gray": "look/body_female_PALE_gray.glb"
+   },
+   "SUNBURN": {
+    "brown": "look/body_female_SUNBURN_brown.glb",
+    "blue": "look/body_female_SUNBURN_blue.glb",
+    "green": "look/body_female_SUNBURN_green.glb",
+    "hazel": "look/body_female_SUNBURN_hazel.glb",
+    "amber": "look/body_female_SUNBURN_amber.glb",
+    "gray": "look/body_female_SUNBURN_gray.glb"
+   }
+  }
+ },
+ "hair": {
+  "hair_buzzcut": "look/hair_hair_buzzcut.glb",
+  "hair_crewcut": "look/hair_hair_crewcut.glb",
+  "hair_fro": "look/hair_hair_fro.glb",
+  "hair_long": "look/hair_hair_long.glb",
+  "hair_long_over_eye": "look/hair_hair_long_over_eye.glb",
+  "hair_medium": "look/hair_hair_medium.glb",
+  "hair_messy": "look/hair_hair_messy.glb",
+  "hair_very_long": "look/hair_hair_very_long.glb",
+  "hair_extremely_long": "look/hair_hair_extremely_long.glb",
+  "hair_body_length": "look/hair_hair_body_length.glb",
+  "hair_mohawk": "look/hair_hair_mohawk.glb",
+  "hair_long_mohawk": "look/hair_hair_long_mohawk.glb",
+  "hair_mullet": "look/hair_hair_mullet.glb",
+  "hair_ponytail": "look/hair_hair_ponytail.glb",
+  "hair_short": "look/hair_hair_short.glb",
+  "hair_short_no_fringe": "look/hair_hair_short_no_fringe.glb",
+  "hair_short_over_eye": "look/hair_hair_short_over_eye.glb",
+  "hair_punk_long": "look/hair_hair_punk_long.glb",
+  "hair_curls": "look/hair_hair_curls.glb",
+  "hair_modern": "look/hair_hair_modern.glb",
+  "hair_bun": "look/hair_hair_bun.glb",
+  "hair_braid": "look/hair_hair_braid.glb",
+  "hair_puff": "look/hair_hair_puff.glb",
+  "hair_beaded": "look/hair_hair_beaded.glb",
+  "hair_twintails": "look/hair_hair_twintails.glb",
+  "hair_super_princess": "look/hair_hair_super_princess.glb",
+  "hair_detective": "look/hair_hair_detective.glb"
+ },
+ "beard": {
+  "FACIAL_HAIR_3DAYSTUBBLE": "look/beard_FACIAL_HAIR_3DAYSTUBBLE.glb",
+  "FACIAL_HAIR_MUSTACHE": "look/beard_FACIAL_HAIR_MUSTACHE.glb",
+  "FACIAL_HAIR_PENCIL": "look/beard_FACIAL_HAIR_PENCIL.glb",
+  "FACIAL_HAIR_TOOTHBRUSH": "look/beard_FACIAL_HAIR_TOOTHBRUSH.glb",
+  "FACIAL_HAIR_WALRUS": "look/beard_FACIAL_HAIR_WALRUS.glb",
+  "FACIAL_HAIR_HANDLEBAR": "look/beard_FACIAL_HAIR_HANDLEBAR.glb",
+  "FACIAL_HAIR_CHEVRON": "look/beard_FACIAL_HAIR_CHEVRON.glb",
+  "FACIAL_HAIR_HORSESHOE": "look/beard_FACIAL_HAIR_HORSESHOE.glb",
+  "FACIAL_HAIR_GUNSLINGER": "look/beard_FACIAL_HAIR_GUNSLINGER.glb",
+  "FACIAL_HAIR_ZAPPA": "look/beard_FACIAL_HAIR_ZAPPA.glb",
+  "FACIAL_HAIR_SOUL_PATCH": "look/beard_FACIAL_HAIR_SOUL_PATCH.glb",
+  "FACIAL_HAIR_CHIN_STRIP": "look/beard_FACIAL_HAIR_CHIN_STRIP.glb",
+  "FACIAL_HAIR_GOATEE": "look/beard_FACIAL_HAIR_GOATEE.glb",
+  "FACIAL_HAIR_CIRCLE": "look/beard_FACIAL_HAIR_CIRCLE.glb",
+  "FACIAL_HAIR_VANDYKE": "look/beard_FACIAL_HAIR_VANDYKE.glb",
+  "FACIAL_HAIR_ROYALE": "look/beard_FACIAL_HAIR_ROYALE.glb",
+  "FACIAL_HAIR_ANCHOR": "look/beard_FACIAL_HAIR_ANCHOR.glb",
+  "FACIAL_HAIR_CHIN_CURTAIN": "look/beard_FACIAL_HAIR_CHIN_CURTAIN.glb",
+  "FACIAL_HAIR_SHENANDOAH": "look/beard_FACIAL_HAIR_SHENANDOAH.glb",
+  "FACIAL_HAIR_CHIN_STRAP": "look/beard_FACIAL_HAIR_CHIN_STRAP.glb",
+  "FACIAL_HAIR_NECKBEARD": "look/beard_FACIAL_HAIR_NECKBEARD.glb",
+  "FACIAL_HAIR_SIDEBURNS": "look/beard_FACIAL_HAIR_SIDEBURNS.glb",
+  "FACIAL_HAIR_MUTTONCHOPS": "look/beard_FACIAL_HAIR_MUTTONCHOPS.glb",
+  "FACIAL_HAIR_SHORTBOXED": "look/beard_FACIAL_HAIR_SHORTBOXED.glb",
+  "FACIAL_HAIR_BEARD": "look/beard_FACIAL_HAIR_BEARD.glb",
+  "FACIAL_HAIR_BEARD_LONG": "look/beard_FACIAL_HAIR_BEARD_LONG.glb",
+  "FACIAL_HAIR_BEARD_VERY_LONG": "look/beard_FACIAL_HAIR_BEARD_VERY_LONG.glb"
+ },
+ "build": {
+  "muscular": "look/build_muscular.glb",
+  "thin": "look/build_thin.glb",
+  "heavy": "look/build_heavy.glb",
+  "obese": "look/build_obese.glb"
+ },
+ "$comment": "Looks (tools/cubeclysm/page/look.js, docs/standard.zh.md 2.3): bare bodies by gender, CDDA skin tone and eye colour; CDDA hair / facial hair styles and build layers (worn-layer format). Hair and beards are drawn in hairRef and scaled to hairColors. Files relative to models/cubeclysm/.",
+ "hairRef": "#c0c0c0",
+ "hairColors": {
+  "black": "#1e1a18",
+  "brown": "#5a3a20",
+  "blond": "#c8a050",
+  "red": "#9a3a1a",
+  "gray": "#8a8a88",
+  "white": "#e2e0da",
+  "blue": "#2e5aa8",
+  "green": "#3a7a3a",
+  "pink": "#d87aa8",
+  "purple": "#6a3a8a"
+ },
+ "author": "cdda-cubeclysm-3d contributors",
+ "license": "CC-BY-SA-3.0"
+}

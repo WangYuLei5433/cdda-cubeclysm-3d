@@ -18,6 +18,7 @@
 | 文件 | 每个模型一个 `.glb`（glTF 2.0，不压缩），按 CDDA id 命名；旁边放一张 4 倍放大的贴图集 `.png`，方便重绘。 |
 | 贴图 | 每个模型一张贴图集，最近邻采样，不烘焙光照或阴影。脸部用 128 px 的画布，身体约 160 px/米。 |
 | 骨骼 | 人形角色（玩家、NPC、人形丧尸）共用一套标准骨骼，所有部件都是挂在关节上的刚体方块，肘部和膝部有关节帽。关节名、转动中心、转动方向和关节帽见 [2.1 人形骨骼规范](#21-人形骨骼规范)。 |
+| 衣物 | 玩家和 NPC 用裸体基础模型（`characters/human_male_nude.glb`、`human_female_nude.glb`），由引擎按角色实际穿戴叠上穿戴层。每件可穿戴物品一个穿戴层 `models/cubeclysm/worn/<id>.glb`，和地上的物品模型分开。见 [2.2 穿戴层](#22-穿戴层衣柜)。 |
 | 身体动画 | 所有人形共用一个动作文件 `models/cubeclysm/animations/humanoid_motion.glb`（站立、走、跑、蹲行、匍匐和六种持物姿势），按关节名套用，只记录关节转动。手持物的握点在 `models/cubeclysm/grips.json`。见 [2.1](#21-人形骨骼规范) 的「共享动作片段」和「手持物的握点」。 |
 | 特效动画 | 一个名为 **`FX`** 的循环 glTF 动画，周期 2.4 s，**只动 `fx_*` 节点，绝不动关节**，引擎可以把它叠在任何身体动画上，也可以不播放。 |
 | 面数 | 只作参考：丧尸约 200–500 面，骷髅类约 1000 面。 |
@@ -124,6 +125,86 @@
 | `carry` | 非近战武器且体积 ≥ 3 L | 横在身前，两手抱住中间 |
 | `two` | 需要双手的近战武器 | 前上方（约 49°） |
 | `one` | 其余 | 前上方（约 57°） |
+
+## 2.2 穿戴层（衣柜）
+
+穿在身上的衣物和地上的物品是两套造型。地上的 `items/<id>.glb` 是平放的物品；穿戴层 `worn/<id>.glb` 是这件衣物穿在标准人体上的样子，由 `tools/cubeclysm/page/worn.js` 生成，`meshset.json` 头部的 `wardrobe` 记录基础模型和穿戴层索引：
+
+```json
+"wardrobe": { "base": { "male": "models/cubeclysm/characters/human_male_nude.glb", "female": "…" }, "worn": "models/cubeclysm/worn/index.json" }
+```
+
+索引 `worn/index.json` 的 `layers` 按 CDDA 物品 id 列出文件、所在层（`layer`）、是否盖住头发（`hidesHair`）、是否手工造型（`made`）。
+
+### 裸体基础模型
+
+`humans.js` 里的 `human_male_nude`、`human_female_nude`：标准骨骼上的人体，`outfit.style: 'nude'`，全身只有皮肤色，没有身体细节，只保留脸和头发。供预览。引擎实际用的是 2.3 节光头的 `look/body_*`（按肤色和眼睛颜色换贴图），再按 CDDA 的穿戴列表（从里到外）叠穿戴层。
+
+### 一个穿戴层由两部分组成
+
+| 部分 | 内容 | 引擎怎么用 |
+|---|---|---|
+| 贴图层 | 标准人体各方块（`torso` `neck` `head` `upper_arm.L/R` `forearm.L/R` `hand.L/R` `thigh.L/R` `shin.L/R` `foot.L/R`）被这件衣物覆盖的面，其余透明。不导出几何：根节点 `extras.worn.skin[部位]` 记录标准部位的包围盒（关节空间），以及画了的每个面在贴图集里的位置 `faces[面] = [x, y, w, h]`（比例，y 向下）。 | 逐面拷到角色自己的同名方块的同一面上（任何体型都是面对面拷贝）。肘帽、膝帽取小臂、小腿的面。 |
+| 3D 件 | 挂在骨骼关节上的方块，名字是 `wear-<部位>-…`，按标准人体的这个部位建模。 | 克隆到角色的同名关节上，把标准部位的包围盒按轴映射到角色自己的部位包围盒，所以宽窄胖瘦都贴合。 |
+
+`extras.worn` 还有 `layer`、`hidesHair`、`made`、`pieces`。贴图集里有一个永不绘制的退化三角形 `worn-atlas`，只为把贴图带进文件。
+
+### 覆盖范围从哪来
+
+覆盖范围、层、材质用引擎自己解析的数据：Vox 的 `tools/census/armor.test.ts` 启动无头引擎，导出全部可穿戴物品到 `tools/cubeclysm/page/worn-data.json`（已经解析了 copy-from、变体和子部位）。只保留标准人体的部位；只覆盖变异肢体的物品没有穿戴层。CDDA 版本更新后重新导出、重建 `worn_*`。
+
+子部位对应到方块面上的纵向区间（v 从面的上边往下量）：`torso_upper` 0–0.55，`torso_lower` 0.5–0.9，`torso_waist` 0.85–1，`leg_hip` 是大腿顶部加躯干最下面一截（骨盆在躯干方块里），`arm_shoulder`/`arm_upper` 是大臂，`arm_elbow`/`arm_lower` 是小臂，`foot_ankle` 是小腿底部和脚，头部按额头、头顶、后颈、耳朵、眼、口鼻分区。完整表在 `worn.js` 的 `regionsOf()`。
+
+### 自动规则
+
+每件可穿戴物品都先有一个自动穿戴层：
+
+- **颜色和质地**：颜色取 CDDA 的颜色名（调成偏灰的布色）；质地按材质分为布、牛仔布、针织、皮革、合成纤维、金属。金属且颜色为灰白的直接用金属灰。
+- **短袖短裤**：肢体子部位覆盖率 ≤ 60%，且下一节没被覆盖时，布料只画到相应长度。
+- **3D 外壳**：`OUTER`、`BELTED` 层和硬质（`rigid`）衣物在躯干和四肢上做外壳，离身体的距离按层递增（`SKINTIGHT`/`NORMAL` 4–8 mm，`WAIST` 12 mm，`OUTER` 16 mm，`BELTED` 24 mm），外层总能包住里层。鞋靴（非贴身的脚部衣物）和手套也有外壳，鞋带鞋底。
+- **帽子和头盔**：头顶覆盖率 ≥ 50% 且不是贴身层时，做一顶盖到眉毛的帽壳；同时盖住后颈或耳朵的再加后沿；同时盖住眼口的（全盔）往下盖到头高的 62%（鼻子下方）。头顶覆盖率 ≥ 50% 的都会藏起头发。
+- **没有覆盖部位的穿戴物**：CDDA 里领带、领结、领带夹没有覆盖部位，自动规则做不出来，只能在 `worn-made.js` 里手工造型（`WORN` 收录有手工条目的这类物品）。CDDA 把它们标为硬质，要用 `replacePieces` 只挂自己的部件，否则会按覆盖范围生成一整块外壳挡住衬衫。
+- **斜挎**：挂在胸前（`torso_hanging_front`）的包、水壶类（`worn.js` 的 `SLUNG`）挂在一侧胯前，斜挎带用台阶状的小方块拼出对角线，从胸前过对侧肩膀到背后；包在右胯，水壶在左胯。
+- **裙装**：带 `ALLOWS_LEG_TENTACLES`（下摆开放）并覆盖胯部的，做一个围住双腿的裙摆，长度到所覆盖的最低处，不在两条腿上分别画。胯部一圈腰带贴身挂在躯干上（`wear-torso-skirt`）；下面分 2–3 层逐层外扩（A 字形，越往下越宽），每层左右两半分别挂在两条大腿上（`wear-thigh.L-skirtN` / `wear-thigh.R-skirtN`），走路时随腿摆动。两半各越过中线 3 cm 互相重叠（左半稍靠前），迈步时中间不会出现缝。裙摆画竖向褶皱，最下一层画下摆线。连衣裙类（id 含 dress、gown、kimono 等）的上身另画领口和腰线。
+- **其他**：盖住眼睛的做一道眼镜条，盖住口鼻且不贴身的做面罩板，`torso_hanging_back` 做背包和肩带，`torso_hanging_front` 做胸前小包（大小按体积分四档）。
+
+### 手工造型
+
+常见衣物在 `tools/cubeclysm/page/worn-made.js` 里手工调整，和自动规则用同一套工具：可以改颜色质地（`base`、`kind`）、重排覆盖区间（`cov`）、在贴图上加细节（`paint`）、给 3D 件加细节（`paintPiece`）、追加或替换 3D 件（`pieces`、`replacePieces`）、决定是否藏头发（`hidesHair`）。第一批是默认职业的全套（`jeans` `longshirt` `socks` `sneakers` `boxer_shorts` `bra` `panties`）和 `tshirt` `hoodie` `backpack` `hat_ball`，以及全部护目类（34 件），都按 `faces.js` 的五官位置（眼睛在头部正面从上往下 48%、左右各 18%）摆放，脸上不画贴图：
+- 带镜腿的眼镜（`glassesOn`）：普通、老花、双光、太阳镜、套镜，圆框（怪异墨镜、改装 AR 眼镜），包裹式整片镜片（防弹眼镜、安全眼镜），硬纸框（日食眼镜），AR 眼镜（加厚的显示条、镜腿电子模块、右上的摄像头）。镜框离脸 2 mm，外端绕过脸角，镜腿贴着头侧外面到耳朵。
+- 护目镜（`gogglesOn`）：双眼罩杯（化学、玻璃、焊接、自制防护）、整片镜片（滑雪）、小罩杯（泳镜），绑带绕头一圈；夜视和红外加向前的镜筒，打开时镜片发光；军用夜视镜按描述"掀起"在额头上，打开时放下。
+- 单片眼镜（右眼，带链）、皮眼罩（左眼，细绳绕头）、布/胶带/草编眼罩（绕头的带子，后面打结）、面罩护板（额头到下巴的透明面板，头箍）。
+
+### 变体颜色、破损、脏污
+
+`extras.worn` 记录绘制用的底色 `base` 和 CDDA 颜色名 `color`；`worn/index.json` 的 `colors` 是布料调色板。快照里一件衣物的颜色（变体颜色，比如红色 T 恤）和 `color` 不同时，引擎保持明暗、把 `base` 换成调色板里的颜色。快照的破损等级（0–4）和是否脏，在引擎里画成磨破的深色斑块和泥渍。
+
+### 尺寸
+
+自动穿戴层的贴图用 80 px/m，手工造型用身体的 160 px/m。没覆盖到的方块只保留最小贴图。全部约 2700 件共约 57 MB。
+
+### 构建
+
+```bash
+node tools/cubeclysm/build.mjs --only worn_jeans,worn_tshirt     # 或全部 worn_*
+npm run bind -- --only worn_jeans,worn_tshirt                    # 复制到 models/cubeclysm/worn/ 并更新 worn/index.json
+```
+
+## 2.3 外观层（身体、发型、胡子、体格）
+
+衣服下面的身体也按角色的属性显示，由 `tools/cubeclysm/page/look.js` 生成，索引在 `models/cubeclysm/look/index.json`（`meshset.json` 的 `wardrobe.look`）。
+
+| 种类 | 文件 | 内容 |
+|---|---|---|
+| 身体 | `look/body_<性别>_<肤色>_<眼睛>.glb` | 光头的裸体，按 CDDA 的肤色（`SKIN_PINK` `SKIN_LIGHT` `SKIN_MEDIUM` `SKIN_TAN` `SKIN_DARK` `ALBINO` `PALE` `SUNBURN`）和眼睛颜色（brown blue green hazel amber gray）各一个，共 96 个。同一性别的所有身体方块完全相同、贴图布局一致，所以引擎只换贴图。 |
+| 发型 | `look/hair_<CDDA 发型 id>.glb` | 27 种 CDDA 发型（光头除外）对应到 `hair.js` 的造型，超长发、长莫西干等另加长发块。格式同穿戴层：头上画的头发是贴图层，发块是 3D 件。 |
+| 胡子 | `look/beard_<CDDA 胡子 id>.glb` | 27 种 CDDA 胡子（`FACIAL_HAIR_NONE` 除外）：胡茬、各种八字胡、山羊胡、络腮胡等画在脸上，长胡子另有垂下的 3D 块。 |
+| 体格 | `look/build_<muscular/thin/heavy/obese>.glb` | 半透明的明暗线条（腹肌和肱二头肌、肋骨、肚腩、双下巴），叠在任何肤色上。 |
+
+- **身体印花**：裸体身体像玩具人偶一样印了几条比肤色深一些的线：锁骨、胸线（男女不同）、肚脐、腹股沟线、脊柱和肩胛骨、膝盖骨、手指、脚趾。见 `body-print.js`。
+- **着色**：发型和胡子用浅灰 `hairRef`（#c0c0c0）绘制，引擎按 `hairColors`（CDDA 的 10 种发色）保持明暗、换成发色。
+- **体格的选法（引擎）**：力量 ≥ 12 加肌肉；CDDA 体脂 BMI < 2 加肋骨，≥ 5 加肚腩，≥ 10 换成肥胖；身高按 175 cm 为标准整体缩放（限制在 0.85–1.15 倍）。
+- **叠放顺序**：身体 → 体格 → 胡子 → 头发 → 衣物（从里到外）。衣物里有藏头发的（帽子、头盔、兜帽）时，发型和胡子的 3D 件隐藏。
 
 ## 3. 体积与体型（以 CDDA 官方数据为准）
 

@@ -362,7 +362,7 @@ export const ITEM_SUPPLY_DATA = {
   glasses: [
     ["glasses_monocle", "monocle", "单片眼镜", 5, 0, "54878b", "standard"],
     ["eclipse_glasses", "eclipse glasses", "日食眼镜", 18, 0, "a8afaa", "standard"],
-    ["ar_glasses_basic", "basic AR glasses", "基础AR眼镜", 720, 0, "a8afaa", "standard"],
+    ["ar_glasses_basic", "basic AR glasses", "基础AR眼镜", 720, 145, "a8afaa", "standard"],
     ["glasses_bal", "ballistic glasses", "战术护目镜", 250, 0, "565b60", "standard"],
   ],
   gloves: [

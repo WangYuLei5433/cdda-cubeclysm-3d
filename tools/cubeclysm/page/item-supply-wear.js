@@ -407,7 +407,7 @@ function facewear(p,d) {
     ring(p,'ribbed filter rim',.083,.12,.214,silver,[0,.164],13);
     for(const x of [-.255,.255]) for(const z of [-.237,-.005,.181])
       path(p,'strap anchor',[[x,.045,z],[x*1.38,.035,z+.071],[x*1.53,.027,z+.114]],.017,trim);
-  } else workshopWear.glasses(p,{...d,id:id==='ar_glasses_basic'?'ar_glasses_advanced':'glasses_safety'});
+  } else workshopWear.glasses(p,{...d,id:id.startsWith('ar_glasses')?id:'glasses_safety'});
 }
 
 function accessory(p,d) {

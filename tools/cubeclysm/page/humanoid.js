@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 
 import { block } from './atlas.js';
+import { bodyPrint } from './body-print.js';
 import { effects } from './fx.js';
 import { FACE_PX, composeFace } from './faces.js';
 import { HAIR } from './hair.js';
@@ -51,7 +52,9 @@ export function buildHumanoid(recipe) {
     const r = rng(`${recipe.id}|${name}|${side}`);
     const base = baseColor(recipe.outfit, skin, name);
     fill(ctx, x, y, w, h, base);
-    garment(ctx, x, y, w, h, side, name, recipe.outfit, skin, r);
+    // A bare body (`style: 'nude'`, the wardrobe's base): skin only, the clothes come as worn layers.
+    if (recipe.outfit.style !== 'nude') garment(ctx, x, y, w, h, side, name, recipe.outfit, skin, r);
+    else if (!recipe.noPrint) bodyPrint(ctx, x, y, w, h, side, name, skin, recipe.body === 'female');
     const bare = base === skin;
     const wear = recipe.wear ?? {};
     if (wear.tears && !bare && name !== 'foot' && r() < wear.tears) tears(ctx, x, y, w, h, 1 + Math.floor(r() * 2), skin, r);

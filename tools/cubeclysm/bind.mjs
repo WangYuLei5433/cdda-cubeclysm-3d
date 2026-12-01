@@ -97,7 +97,13 @@ if (values.characters || only) {
       ...own, style: 'cubeclysm', source: 'tools/cubeclysm/page/motion.js',
     });
   }
-  const candidates = { characters: ['humans', humans.filter((model) => !model.bound && model.id !== MOTION_ID)],
+  // The wardrobe's bare bases (humans.js wardrobeBase): engines dress them in worn layers.
+  for (const model of humans.filter((m) => m.wardrobeBase && selected(m.id))) {
+    const file = queue(model.path, `characters/${model.id}.glb`, false);
+    set.wardrobe = { ...set.wardrobe, base: { ...set.wardrobe?.base, [model.wardrobeBase]: file } };
+    updates.set(file, { file, ...(model.names && { names: model.names }), ...own, style: 'cubeclysm', source: 'tools/cubeclysm/page/humans.js' });
+  }
+  const candidates = { characters: ['humans', humans.filter((model) => !model.bound && !model.wardrobeBase && model.id !== MOTION_ID)],
     zombies: ['archetypes', index.archetypes ?? []], hair: ['hair', index.hair ?? []] };
   for (const [group, [recipe, models]] of Object.entries(candidates)) {
     const dir = `candidates/${group}`;
@@ -107,6 +113,51 @@ if (values.characters || only) {
       updates.set(file, { file, ...(model.names && { names: model.names }), ...metadata });
     }
   }
+}
+
+// Worn layers (page/worn.js): one model per wearable as it looks on the body, listed in their own
+// index (the item ids are already bound to the items as they lie on the ground).
+const worn = (index.worn ?? []).filter((model) => selected(model.id, model.wornOf));
+if (worn.length) {
+  const wornIndex = `${modelDir}/worn/index.json`;
+  const indexFile = join(root, wornIndex);
+  const list = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { $comment: '', layers: {} };
+  for (const model of worn) {
+    const file = queue(model.path, `worn/${model.wornOf}.glb`, false);
+    list.layers[model.wornOf] = { file: file.slice(modelDir.length + 1), layer: model.worn?.layer, ...(model.worn?.hidesHair && { hidesHair: true }), ...(model.worn?.made && { made: true }), source: model.source };
+  }
+  // The cloth palette (CDDA colour names → colours), to recolour a variant (extras.worn.base → colour).
+  if (index.lookPalette?.cloth) list.colors = Object.fromEntries(Object.entries(index.lookPalette.cloth).map(([k, v]) => [k, `#${v.toString(16).padStart(6, '0')}`]));
+  list.$comment = 'Worn layers (tools/cubeclysm/page/worn.js, docs/standard.zh.md 2.2): CDDA wearable id → its model on the body. Files relative to models/cubeclysm/.';
+  Object.assign(list, own);
+  list.layers = Object.fromEntries(Object.entries(list.layers).sort(([a], [b]) => a.localeCompare(b)));
+  mkdirSync(dirname(indexFile), { recursive: true });
+  writeFileSync(indexFile, `${JSON.stringify(list, null, 1)}\n`);
+  set.wardrobe = { ...set.wardrobe, worn: wornIndex };
+}
+
+// Looks (page/look.js): bare bodies per skin tone and eye colour, hair and facial hair styles,
+// build layers, with the palettes an engine tints them by.
+const looks = (index.look ?? []).filter((model) => selected(model.id));
+if (looks.length) {
+  const lookIndex = `${modelDir}/look/index.json`;
+  const indexFile = join(root, lookIndex);
+  const list = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { bodies: {}, hair: {}, beard: {}, build: {} };
+  for (const model of looks) {
+    const file = queue(model.path, `look/${model.id}.glb`, false).slice(modelDir.length + 1);
+    const l = model.lookOf;
+    if (l.kind === 'body') ((list.bodies[l.sex] ??= {})[l.skin] ??= {})[l.eyes] = file;
+    else list[l.kind][l.id] = file;
+  }
+  const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
+  const p = index.lookPalette ?? {};
+  Object.assign(list, {
+    $comment: 'Looks (tools/cubeclysm/page/look.js, docs/standard.zh.md 2.3): bare bodies by gender, CDDA skin tone and eye colour; CDDA hair / facial hair styles and build layers (worn-layer format). Hair and beards are drawn in hairRef and scaled to hairColors. Files relative to models/cubeclysm/.',
+    hairRef: hex(p.hairRef ?? 0xc0c0c0), hairColors: Object.fromEntries(Object.entries(p.hairColors ?? {}).map(([k, v]) => [k, hex(v)])), ...own,
+  });
+  mkdirSync(dirname(indexFile), { recursive: true });
+  writeFileSync(indexFile, `${JSON.stringify(list, null, 1)}\n`);
+  set.wardrobe = { ...set.wardrobe, look: lookIndex };
 }
 
 if (missing.size) throw new Error(`No built models for ${[...missing].join(', ')}. Run tools/cubeclysm/build.mjs first.`);
