@@ -24,6 +24,7 @@ import { ITEM_WORKSHOP } from './item-workshop.js';
 import { ITEM_SUPPLY } from './item-supply.js';
 import { ITEM_MARKET } from './item-market.js';
 import { ITEM_DETAIL } from './item-detail.js';
+import { ROBOT_ITEMS } from './robot-items.js';
 import { WEAPONS } from './weapons.js';
 import { CLOTHING } from './clothing.js';
 import { COLORS as WORN_COLORS, WORN } from './worn.js';
@@ -53,7 +54,7 @@ window.buildAll = async (only = null) => {
   const out = [];
   const all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
-  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS);
+  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS, ...ROBOT_ITEMS);
   // Worn layers (worn.js): each wearable as it looks on the body, for the wardrobe.
   all.push(...WORN);
   // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
