@@ -246,7 +246,6 @@ export const ITEM_MARKET_DATA = {
     ["acoustic_guitar", "acoustic guitar", "民谣吉他", 6750, 970, "976d4c", "strings"],
     ["chaturanga", "chaturanga chess set", "古印度象棋", 5719, 0, "976d4c", "board"],
     ["domino", "dominoes set", "多米诺骨牌", 241, 0, "976d4c", "board"],
-    ["fishing_rod_2pc_packed", "two-piece fishing rod (packed)", "两节式鱼竿（收起）", 1300, 1000, "527488", "prop"],
     ["go", "go set", "围棋", 1299, 0, "976d4c", "board"],
     ["jigsaw", "Jigsaw puzzle", "拼图", 2200, 0, "976d4c", "board"],
     ["mansions_of_madness", "Crazy Mansions", "「疯狂公馆」桌游", 1250, 0, "79a2b2", "board"],

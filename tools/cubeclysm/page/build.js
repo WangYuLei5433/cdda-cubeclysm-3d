@@ -21,10 +21,12 @@ import { CROSSBOW_ITEMS } from './crossbow.js';
 import { ROOF_ACCESS } from './roof-access.js';
 import { ITEM_EXPANSION } from './item-expansion.js';
 import { ITEM_WORKSHOP } from './item-workshop.js';
+import { applyAxeVisual } from './axe-visuals.js';
 import { ITEM_SUPPLY } from './item-supply.js';
 import { ITEM_MARKET } from './item-market.js';
 import { ITEM_DETAIL } from './item-detail.js';
 import { ROBOT_ITEMS } from './robot-items.js';
+import { CATALOG_TOOLS } from './tool-catalog.js';
 import { WEAPONS } from './weapons.js';
 import { CLOTHING } from './clothing.js';
 import { COLORS as WORN_COLORS, WORN } from './worn.js';
@@ -54,7 +56,7 @@ window.buildAll = async (only = null) => {
   const out = [];
   const all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
-  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP, ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS, ...ROBOT_ITEMS);
+  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP.map(applyAxeVisual), ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS.map(applyAxeVisual), ...CATALOG_TOOLS.map(applyAxeVisual), ...ROBOT_ITEMS);
   // Worn layers (worn.js): each wearable as it looks on the body, for the wardrobe.
   all.push(...WORN);
   // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
@@ -142,14 +144,25 @@ window.buildAll = async (only = null) => {
       const physicalSize = solid.getSize(new THREE.Vector3());
       const longest = Math.max(physicalSize.x, physicalSize.y, physicalSize.z);
       if (!Number.isFinite(longest) || longest <= 0) throw new Error(`invalid bounds for ${recipe.id}`);
-      const scale = recipe.longestSide / longest;
-      root.scale.multiplyScalar(scale);
-      if (recipe.centerItem) {
-        const center = solid.getCenter(new THREE.Vector3());
-        root.position.x -= center.x * scale;
-        root.position.z -= center.z * scale;
+      const uniform = recipe.longestSide / longest;
+      // Items with a reference width and thickness can retain those dimensions while their
+      // longest axis still agrees with the catalog (e.g. a two-metre fishing rod).
+      const scale = new THREE.Vector3().setScalar(uniform);
+      if (recipe.itemDimensions) {
+        const dimensions = new THREE.Vector3(...recipe.itemDimensions);
+        if (physicalSize.toArray().some((side) => !Number.isFinite(side) || side <= 0)
+            || dimensions.toArray().some((side) => !Number.isFinite(side) || side <= 0)) {
+          throw new Error(`invalid item dimensions for ${recipe.id}`);
+        }
+        scale.copy(dimensions).divide(physicalSize);
       }
-      root.position.y -= solid.min.y * scale;
+      root.scale.multiply(scale);
+      if (recipe.centerItem) {
+        const center = solid.getCenter(new THREE.Vector3()).multiply(scale);
+        root.position.x -= center.x;
+        root.position.z -= center.z;
+      }
+      root.position.y -= solid.min.y * scale.y;
       root.updateMatrixWorld(true);
       box.setFromObject(root, recipe.preciseBounds).getSize(size);
     }

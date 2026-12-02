@@ -125,18 +125,25 @@ export function grip(blocks) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const overrides = existsSync(overridesFile) ? JSON.parse(readFileSync(overridesFile, 'utf8')) : {};
   const grips = {};
-  let checks = 0;
-  for (const name of readdirSync(itemsDir).filter((f) => f.endsWith('.glb')).sort()) {
-    const id = basename(name, '.glb');
-    const blocks = boxes(join(itemsDir, name));
-    if (!blocks.length) continue;
-    grips[id] = overrides[id] ? { ...grip(blocks), ...overrides[id], check: undefined, override: true } : grip(blocks);
-    if (grips[id].check) checks++;
-  }
-  writeFileSync(join(root, out), `${JSON.stringify(grips, (k, v) => (v === undefined ? undefined : v))}\n`);
-  // Name the file in the set (a small edit of its head, so a concurrent bind's entries stay).
   const setPath = join(root, 'meshset.json');
   const text = readFileSync(setPath, 'utf8');
+  const itemFiles = new Map(JSON.parse(text).models
+    .filter((entry) => entry.file?.startsWith('models/cubeclysm/items/'))
+    .map((entry) => [basename(entry.file, '.glb'), [entry.id ?? []].flat()]));
+  for (const name of readdirSync(itemsDir).filter((f) => f.endsWith('.glb')).sort()) {
+    const fileId = basename(name, '.glb');
+    const blocks = boxes(join(itemsDir, name));
+    if (!blocks.length) continue;
+    const derived = grip(blocks);
+    const ids = itemFiles.get(fileId);
+    for (const id of ids?.length ? ids : [fileId]) {
+      grips[id] = overrides[id] ? { ...derived, ...overrides[id], check: undefined, override: true } : derived;
+    }
+  }
+  const ordered = Object.fromEntries(Object.keys(grips).sort().map((id) => [id, grips[id]]));
+  writeFileSync(join(root, out), `${JSON.stringify(ordered)}\n`);
+  // Name the file in the set (a small edit of its head, so a concurrent bind's entries stay).
   if (!/"itemGrips":/.test(text)) writeFileSync(setPath, text.replace(/\n  "models": \[/, `\n  "itemGrips": "${out}",\n  "models": [`));
+  const checks = Object.values(grips).filter((entry) => entry.check).length;
   console.log(`${Object.keys(grips).length} grips → ${out} (${checks} to check)`);
 }
