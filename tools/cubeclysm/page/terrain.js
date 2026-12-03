@@ -649,6 +649,52 @@ const STAIRS = [
   } },
 ];
 
+// --- ramps: an overpass or a bridge approach -------------------------------------------------------
+//
+// CDDA builds a ramp from two tiles in a row on the lower level: the low end, then the high end,
+// stepping onto which takes you a level up. Each is half of one slope, rising toward −Z (as the
+// stairs): the low end from the ground to half a level, the high end from there to the floor of
+// the level above, on a solid body (a retaining wall each side). The engine turns −Z to the high
+// side; the ramp down tiles above them draw nothing (the slope is their floor).
+
+const SIDEWALK_P = layers(speckle('t_sidewalk_ramp', 0xa8a8a2, [0xb2b2ac, 0x9c9c96, 0xa0a09a], 0.4), cracks('t_sidewalk_ramp', 0x6a6a64, 2));
+const CONCRETE_P = layers(speckle('t_concrete_ramp', 0xb4b4ae, [0xbcbcb6, 0xacaca6], 0.25), sides(['top'], (ctx, x, y, w, h) => { for (let j = 2; j < h; j += 4) fill(ctx, x, y + j, w, 1, 0xa8a8a2); }));
+const EARTH_P = speckle('t_earth_ramp', 0x6e5236, [0x7a5c3c, 0x5e4630, 0x846446, 0x50402c], 0.5);
+const BALLAST_P = speckle('t_railroad_ramp', 0x6a6662, [0x7a7672, 0x5a5652, 0x86807a, 0x4e4a46], 0.6);
+const RETAINING_P = layers(speckle('ramp_wall', 0x8e8e88, [0x989892, 0x84847e], 0.3), cracks('ramp_wall', 0x6a6a64, 1));
+
+/** Half a ramp: from y0 at +Z to y1 at −Z (the surface's top, above the slab), on its body. */
+const rampHalf = (y0, y1, { surface, body, rail = false }) => (p) => {
+  const pts = [];
+  for (const x of [-0.5, 0.5]) pts.push(V(x, 0, 0.5), V(x, 0, -0.5), V(x, y0, 0.5), V(x, y1, -0.5));
+  hull(p, 'body', pts, body, { ppm: 32 });
+  slant(p, 'surface', -0.5, 0.5, [0.5, y0 + SLAB], [-0.5, y1 + SLAB], SLAB, surface, { ppm: 32 });
+  if (!rail) return;
+  // Sleepers across the slope and two rails along it.
+  const at = (z) => y0 + SLAB + (0.5 - z) * (y1 - y0);
+  for (let i = 0; i < 5; i++) {
+    const z0 = 0.5 - i * 0.2 - 0.04, z1 = z0 - 0.1;
+    slant(p, `sleeper${i}`, -0.42, 0.42, [z0, at(z0) + 0.05], [z1, at(z1) + 0.05], 0.05, flat(0x4a3826));
+  }
+  for (const x of [-0.29, 0.25]) slant(p, `rail${x}`, x, x + 0.04, [0.5, at(0.5) + 0.12], [-0.5, at(-0.5) + 0.12], 0.07, flat(0x8a8a90), { metal: true });
+};
+
+const RAMP_KINDS = [
+  ['t_ramp', 'asphalt', { surface: asphalt('t_ramp'), body: RETAINING_P }],
+  ['t_sidewalk_ramp', 'sidewalk', { surface: SIDEWALK_P, body: RETAINING_P }],
+  ['t_concrete_ramp', 'concrete', { surface: CONCRETE_P, body: RETAINING_P }],
+  ['t_earth_ramp', 'earth', { surface: EARTH_P, body: EARTH_P }],
+  ['t_railroad_ramp', 'railroad', { surface: BALLAST_P, body: RETAINING_P, rail: true }],
+];
+
+const RAMPS = RAMP_KINDS.flatMap(([stem, what, look]) => {
+  const a = what === 'asphalt' || what === 'earth' ? 'an' : 'a';
+  return [
+    { id: `${stem}_up_low`, desc: `The lower end of ${a} ${what} ramp leading up.  (The first half of the slope: from the ground at +Z to half a level at −Z, on a retaining body.)`, build: rampHalf(0, LEVEL / 2, look) },
+    { id: `${stem}_up_high`, desc: `The upper end of ${a} ${what} ramp leading up.  (The second half: from half a level at +Z to the floor above at −Z, on a retaining body.)`, build: rampHalf(LEVEL / 2, LEVEL, look) },
+  ];
+});
+
 // --- doors: a frame and a panel ------------------------------------------------------------------
 
 const DOOR_H = 1.92, JAMB = 0.07, PANEL_T = 0.045;
@@ -988,4 +1034,4 @@ const OPENING = { t_window: SHOP, t_window_alarm: SHOP, t_window_taped: SHOP, t_
 const openings = (list) => list.map((e) => ({ ...e, opening: OPENING[e.id] ?? DOMESTIC }));
 
 /** Phase-1 terrain, each with the kind of surface an engine may take its texture for. */
-export const TERRAIN = [...tag(GROUND, 'floor'), ...tag(ROOFS, 'roof'), ...tag(WALLS, 'wall'), ...DOORS, ...openings(WINDOWS), ...FENCES, ...TREES, ...FLOWERS, ...LOW_FURN, ...FURNITURE, ...FURNITURE_BATCH, ...WORLD_FURNITURE, ...MEDICAL_FURNITURE, ...WORKSHOP_FURNITURE, ...EXOTIC_FURNITURE, ...VITRIFIED_FURNITURE, ...VEHICLES, ...ROAD_VEHICLES, ...ITEMS, ...ITEMS2, ...STAIRS, ...SPIRAL_STAIRS, ...ITEMS3, ...ITEMS4, ...INVENTORY_PROPS, ...SHELTER_PROPS, ...CARRY_PROPS, ...COMMON_LOOT].map((e) => ({ ppm: 64, ...e }));
+export const TERRAIN = [...tag(GROUND, 'floor'), ...tag(ROOFS, 'roof'), ...tag(WALLS, 'wall'), ...DOORS, ...openings(WINDOWS), ...FENCES, ...TREES, ...FLOWERS, ...LOW_FURN, ...FURNITURE, ...FURNITURE_BATCH, ...WORLD_FURNITURE, ...MEDICAL_FURNITURE, ...WORKSHOP_FURNITURE, ...EXOTIC_FURNITURE, ...VITRIFIED_FURNITURE, ...VEHICLES, ...ROAD_VEHICLES, ...ITEMS, ...ITEMS2, ...STAIRS, ...SPIRAL_STAIRS, ...RAMPS, ...ITEMS3, ...ITEMS4, ...INVENTORY_PROPS, ...SHELTER_PROPS, ...CARRY_PROPS, ...COMMON_LOOT].map((e) => ({ ppm: 64, ...e }));
