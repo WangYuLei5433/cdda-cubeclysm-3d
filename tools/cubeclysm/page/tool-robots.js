@@ -61,11 +61,11 @@ function arm(p, side, level, paint, parent, { damaged = false, lower = false } =
   }
 }
 
-function android(p, { id }) {
+function android(p, { id, wrecked }) {
   const grocery = id.includes('grocery');
   const surgery = id.includes('surgical');
   const nurse = id.includes('nurse');
-  const damaged = id.includes('busted') || id.includes('broken');
+  const damaged = wrecked || id.includes('busted') || id.includes('broken');
   const mode = grocery ? 'grocery' : surgery ? 'surgery' : nurse ? 'nurse' : damaged ? 'broken' : 'prototype';
   const service = grocery || nurse || surgery;
   const clad = surgery ? bone : service ? ivory : frame;

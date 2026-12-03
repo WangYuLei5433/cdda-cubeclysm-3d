@@ -223,22 +223,40 @@ function dispatch(p,d) {
   track(p,-.213,.731,.096);
   track(p,.213,.731,.096);
   bevel(p,'dispatch carrier underbody',[-.173,.111,-.382,.173,.252,.391],.043,iron);
-  hull(p,'armored cargo housing',[
-    V(-.187,.220,-.260),V(.187,.220,-.260),V(-.183,.220,.343),V(.183,.220,.343),
-    V(-.144,.436,-.176),V(.144,.436,-.176),V(-.157,.436,.271),V(.157,.436,.271),
-  ],shell);
-  bevel(p,'rear service door',[-.136,.257,.277,.136,.378,.328],.021,housing);
-  bevel(p,'dark recessed cargo hatch frame',[-.152,.419,-.202,.152,.448,.262],.016,dark);
+  if(d.wrecked){
+    for(const x of [-.154,.155]){
+      bevel(p,'buckled bay wall',[x-.029,.23,-.237,x+.029,.421,.319],.010,shell);
+      for(const z of [-.165,-.104,-.045,.014,.074,.133,.193,.253]){
+        p.box('exposed bay mesh rib',[x-.031,.252,z-.007,x+.032,.422,z+.008],iron);
+      }
+    }
+    bevel(p,'severed back panel',[-.145,.233,.241,.148,.403,.332],.014,housing);
+    for(const [x,z] of [[-.053,-.095],[.056,.075],[-.044,.185]]){
+      const mount=p.group('scorched drone in cargo bay',{at:[x,.301,z],rotY:z*7,rotZ:.18});
+      profile(p,'scorched rotor ring',[[.042,0],[.057,0],[.061,.025],[.051,.034],[.042,.031],[.042,0]],
+        plasticP(0x745b55),{sides:12,parent:mount});
+      p.box('fried drone center',[-.018,0,-.04,.018,.032,.04],dark,{parent:mount});
+    }
+  }else{
+    hull(p,'armored cargo housing',[
+      V(-.187,.220,-.260),V(.187,.220,-.260),V(-.183,.220,.343),V(.183,.220,.343),
+      V(-.144,.436,-.176),V(.144,.436,-.176),V(-.157,.436,.271),V(.157,.436,.271),
+    ],shell);
+    bevel(p,'rear service door',[-.136,.257,.277,.136,.378,.328],.021,housing);
+    bevel(p,'dark recessed cargo hatch frame',[-.152,.419,-.202,.152,.448,.262],.016,dark);
+  }
   bevel(p,'front ram nose',[-.179,.143,-.432,.179,.272,-.249],.041,shell);
   for(const x of [-.11,.11]) {
     camera(p,x,.207,-.420,.026,amber);
     bevel(p,'reinforced skirt',[x-.103,.206,-.341,x+.103,.259,.313],.017,stripe);
   }
-  for(const x of [-.091,.09]) {
-    bevel(p,'closed drone bay hatch',[x-.073,.435,-.182,x+.073,.462,.251],.011,shell);
-    p.box('hinge',[x-.051,.452,-.176,x+.053,.472,-.146],iron);
+  if(!d.wrecked){
+    for(const x of [-.091,.09]) {
+      bevel(p,'closed drone bay hatch',[x-.073,.435,-.182,x+.073,.462,.251],.011,shell);
+      p.box('hinge',[x-.051,.452,-.176,x+.053,.472,-.146],iron);
+    }
+    p.box('central seam',[-.014,.447,-.197,.014,.461,.241],dark);
   }
-  p.box('central seam',[-.014,.447,-.197,.014,.461,.241],dark);
   front(p,'guard or military panel',[-.133,.289,.133,.382],-.246,label(color,military?'NR V05':'NR 031',d.key));
   for(const x of [-.126,.126]){
     path(p,'radio antenna',[[x,.390,.261],[x*1.12,.517,.303],[x*1.27,.534,.327]],.009,iron);
