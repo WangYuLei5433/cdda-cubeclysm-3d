@@ -37,6 +37,9 @@ import { COLORS as WORN_COLORS, WORN } from './worn.js';
 import { HAIR_COLORS, HAIR_REF, LOOKS, SKINS, EYES } from './look.js';
 import { READING_COLLECTION } from './reading-collection.js';
 import { GUNS } from './guns.js';
+import { MAGAZINES } from './magazines.js';
+import { AMMUNITION } from './ammunition.js';
+import { GAS_VESSELS } from './gas-vessels.js';
 import { repaintClassicReading } from './classic-reading.js';
 
 const exporter = new GLTFExporter();
@@ -59,9 +62,16 @@ window.lookPalette = () => ({ hairRef: HAIR_REF, hairColors: HAIR_COLORS, skins:
 window.buildAll = async (only = null) => {
   await loadFaces('/faces/');
   const out = [];
-  const all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
+  let all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
-  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP.map(applyAxeVisual), ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS.map(applyAxeVisual), ...CATALOG_TOOLS.map(applyAxeVisual), ...ROBOT_ITEMS, ...MISC_ITEMS, ...FOOD_ITEMS, ...GUNS);
+  all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP.map(applyAxeVisual), ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS.map(applyAxeVisual), ...CATALOG_TOOLS.map(applyAxeVisual), ...ROBOT_ITEMS, ...MISC_ITEMS, ...FOOD_ITEMS, ...GUNS, ...MAGAZINES, ...AMMUNITION);
+  // One source of geometry for gas containers across ammunition, tools and equipment.
+  const previousVessels = new Map(all.filter(({ id }) => GAS_VESSELS.has(id)).map((recipe) => [recipe.id, recipe]));
+  all = all.filter(({ id }) => !GAS_VESSELS.has(id));
+  all.push(...[...GAS_VESSELS.values()].map((recipe) => {
+    const previous = previousVessels.get(recipe.id);
+    return { ...recipe, desc: previous?.desc, ...(previous?.ids && { ids: previous.ids }) };
+  }));
   // Worn layers (worn.js): each wearable as it looks on the body, for the wardrobe.
   all.push(...WORN);
   // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
