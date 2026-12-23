@@ -10,6 +10,8 @@
 //    block named "grip" by its middle, else a hand's width in from the handle end; the far end
 //    is the tip. A guess from thickness alone with both ends about as thick is marked `check`
 //    for a look in the studio.
+//  - a model with an empty node named "grip_point" (the guns) says itself where it is held; its
+//    far end is -z;
 //  - tools/cubeclysm/grip-overrides.json: { "<item id>": { at, tip } } replaces a guess.
 //
 // Writes models/cubeclysm/grips.json ({ "<item id>": { at: [x,y,z], tip: [x,y,z], len, check?,
@@ -39,7 +41,7 @@ const TIP = /blade|barrel|muzzle|bore|head|lens|tip|edge|point|spike|bayonet|pro
 const GRIP = /(^|[ _-])grip($|[ _-])/i;
 const NOT_GRIP = /butt|band|cap|tape/i;
 
-/** World-space boxes of a .glb's meshes (fx_ particles left out), with their block names. */
+/** World-space boxes of a .glb's meshes (fx_ particles left out), with their block names; `held`: its grip_point. */
 function boxes(file) {
   const buf = readFileSync(file);
   const len = buf.readUInt32LE(12);
@@ -54,6 +56,7 @@ function boxes(file) {
     const node = gltf.nodes[i];
     if (/^fx_/.test(node.name ?? '')) return;
     const world = parent.clone().multiply(local(node));
+    if (node.name === 'grip_point') list.held = new THREE.Vector3().setFromMatrixPosition(world);
     if (node.mesh !== undefined) {
       for (const p of gltf.meshes[node.mesh].primitives) {
         const a = gltf.accessors[p.attributes.POSITION];
@@ -78,6 +81,7 @@ export function grip(blocks) {
   const center = all.getCenter(new THREE.Vector3());
   const a = AXES.reduce((best, k) => (size[k] > size[best] ? k : best), 'x');
   const len = size[a];
+  if (blocks.held) return { at: blocks.held.toArray().map(r3), tip: [0, 0, -1], len: r3(len) };
   const tip = new THREE.Vector3();
   tip[a] = 1;
   // Which end the names say is the handle: +1 the max end, −1 the min end, 0 they do not say.

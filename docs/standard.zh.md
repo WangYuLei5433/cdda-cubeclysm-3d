@@ -110,7 +110,7 @@
 - `check`：推算没把握（方块名字没说明哪头是柄，两头又差不多粗），需要在工作室里看一眼。
 - `override`：取自 `tools/cubeclysm/grip-overrides.json` 的人工修正（`{ "<id>": { "at": […], "tip": […] } }`）。
 
-推算规则（按顺序）：
+模型里有名叫 `grip_point` 的空节点时（枪械都有），直接用它的位置，远端是 −z，不再推算。其余物品的推算规则（按顺序）：
 
 1. 沿最长的轴。方块名字决定哪头是柄：`grip/handle/haft/hilt/stock/pommel/butt…` 在柄端，`blade/barrel/muzzle/head/lens/tip…` 在远端。
 2. 名字说不清时，取较细的一端为柄。

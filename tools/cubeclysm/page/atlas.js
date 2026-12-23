@@ -39,10 +39,13 @@ export function block(parent, name, box, paint, { ppm = PPM, glow = false, metal
 /** Bake blocks into meshes with one shared atlas texture. Returns the atlas canvas. */
 export function bake(blocks) {
   const GUT = 2, W = 1024;
-  const faces = [];
+  const faces = [], shared = [];
   for (const b of blocks) {
     // Polygonal props can supply wound triangles or quads with dimensions in metres.
     for (const f of b.faces ?? boxFaces(b.box)) {
+      // A facet drawn on another facet's rectangle (`of`), at its own corners `uv` ([u, v down] as
+      // fractions): one picture running across all the triangles of a silhouette (gun-draw.js).
+      if (f.of) { f.block = b; shared.push(f); continue; }
       f.w = Math.max(2, Math.round(f.wm * b.ppm));
       f.h = Math.max(2, Math.round(f.hm * b.ppm));
       f.block = b;
@@ -103,10 +106,10 @@ export function bake(blocks) {
     // Where each face of the block sits in the atlas, [x, y, w, h] as fractions, y down (image
     // rows): engines that draw a wall with their own geometry take its faces from here.
     b.atlasRects = {};
-    for (const f of faces.filter((g) => g.block === b)) {
-      const [px, py] = f.at;
-      b.atlasRects[f.side] = [px / W, py / H, f.w / W, f.h / H].map((n) => +n.toFixed(6));
-      const uvs = [[px, py + f.h], [px + f.w, py + f.h], [px + f.w, py], [px, py]].map(([a, c]) => [a / W, c / H]);
+    for (const f of [...faces, ...shared].filter((g) => g.block === b)) {
+      const { at: [px, py], w, h } = f.of ?? f;
+      if (!f.of) b.atlasRects[f.side] = [px / W, py / H, w / W, h / H].map((n) => +n.toFixed(6));
+      const uvs = (f.uv ?? [[0, 1], [1, 1], [1, 0], [0, 0]]).map(([u, v]) => [(px + u * w) / W, (py + v * h) / H]);
       for (const k of f.p.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) {
         pos.push(...f.p[k]);
         uv.push(...uvs[k]);
