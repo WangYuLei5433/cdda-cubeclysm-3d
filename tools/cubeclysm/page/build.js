@@ -146,6 +146,15 @@ window.buildAll = async (only = null) => {
         for (const geometry of geometries) geometry.dispose();
       }
       if (roofNode.children.length) root.add(roofNode);
+      // A door's parts (terrain-doors.js: door_leaf, door_head…) stay nodes, each batched by itself.
+      for (const part of root.children.filter((child) => child.name.startsWith('door_'))) {
+        const lists = Map.groupBy(part.children.filter((child) => child.isMesh), (mesh) => mesh.material);
+        for (const [material, meshes] of lists) {
+          part.remove(...meshes);
+          part.add(new THREE.Mesh(mergeGeometries(meshes.map((mesh) => mesh.geometry)), material));
+          for (const mesh of meshes) mesh.geometry.dispose();
+        }
+      }
     }
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root, recipe.preciseBounds);
@@ -207,7 +216,7 @@ window.buildAll = async (only = null) => {
     const slab = blocks.find((b) => b.name === 'tile');
     const surfaceFaces = recipe.surface === 'wall' && blocks.length === 1 && blocks[0].name === 'wall' ? { side: blocks[0].atlasRects.front, top: blocks[0].atlasRects.top }
       : (recipe.surface === 'floor' || recipe.surface === 'roof') && slab ? { top: slab.atlasRects.top } : undefined;
-    out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
+    out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, door: recipe.door, alongWall: recipe.alongWall, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
   }
   return out;
 };

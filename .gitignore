@@ -3,3 +3,11 @@ node_modules/
 # Built from recipes by tools/cubeclysm/build.mjs; only bound models are kept (models/).
 sources/cubeclysm/
 .preview/
+
+# The studio (studio/): build output, test output, CDDA checkout and extra model sets
+studio/dist/
+studio/build/
+studio/vendor/
+studio/test-results/
+studio/playwright-report/
+.vite/

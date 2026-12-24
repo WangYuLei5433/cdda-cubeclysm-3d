@@ -8,7 +8,7 @@
 
 ## Screenshot
 
-<!-- A cdda-voxel-studio three-quarter front view, e.g. from .claude/skills/cubeclysm/scripts/preview.mjs. -->
+<!-- A studio three-quarter front view, e.g. from .claude/skills/cubeclysm/scripts/preview.mjs. -->
 
 ## Checklist
 

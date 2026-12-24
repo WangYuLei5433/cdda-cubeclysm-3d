@@ -3,10 +3,10 @@
 **Cubeclysm**: blocky 3D models for
 [Cataclysm: Dark Days Ahead](https://github.com/CleverRaven/Cataclysm-DDA), one per CDDA id.
 
-An engine-neutral model library. It holds glTF models and `meshset.json`, the file that binds them
-to CDDA ids, plus the tools that generate them. It contains no engine code; each engine reads what
-it supports. Cataclysm-Vox (a 3D CDDA renderer, to be open-sourced) renders it, and
-[cdda-voxel-studio](https://github.com/WangYuLei5433/cdda-voxel-studio) previews and checks it.
+An engine-neutral model library, and everything needed to work on it: glTF models, `meshset.json`
+(the file that binds them to CDDA ids), the tools that generate them, and the **studio**, a browser
+for every CDDA object and its model. It contains no engine code; each engine reads what it supports.
+Cataclysm-Vox (a 3D CDDA renderer, to be open-sourced) renders it.
 
 - **Style:** Unturned-like blocky low poly. Every body part is a box: a big cube head on a short
   neck, mitten hands, box limbs. Faces are printed toy-figure faces mixed from parts, and clothes
@@ -50,11 +50,16 @@ objects through `looks_like` or a built-in type.
 | Effects | A looping clip named `FX` (2.4 s) that moves only `fx_*` nodes, never a joint. Play it on top of any body animation, or ignore it. |
 | Body animations | Not shipped yet. When added, they will be named `Idle`, `Walk`, `Attack`, `Death`. |
 
-To preview in cdda-voxel-studio, link the library into the studio's `vendor/mesh/`:
+## Browsing it
 
 ```sh
-ln -s "$PWD" ../cdda-voxel-studio/vendor/mesh/cdda-cubeclysm-3d
+npm install
+npm run dev        # http://127.0.0.1:5180
 ```
+
+The studio lists every CDDA object with its model, next to a wall and a person for scale. Small
+and medium objects open in a close-up, like an item in an RPG inventory: drag to turn, wheel to
+zoom, right-drag to shift, double-click to reset. See [studio/README.md](studio/README.md).
 
 ## Layout
 
@@ -63,6 +68,7 @@ ln -s "$PWD" ../cdda-voxel-studio/vendor/mesh/cdda-cubeclysm-3d
 | `meshset.json` | The "Cubeclysm" set: bound models and unbound candidates |
 | `models/cubeclysm/` | `monsters/`, `characters/`, `candidates/`: `.glb` and its atlas `.png`, named after the CDDA id |
 | `tools/cubeclysm/` | Model recipes, generators, and `bind.mjs` for importing built models into `meshset.json` |
+| `studio/` | The model browser: sources, CDDA object catalog, tests |
 | `docs/standard.zh.md` | **Design and constraints** (the current standard) |
 | `docs/proposal.zh.md` | The original proposal (a discussion draft) |
 | `docs/census.zh.md` | **What to model next**: how often each CDDA object appears in play (sampled from the real engine), ranked per category, with coverage; full tables in `docs/census/*.csv` |
@@ -71,7 +77,6 @@ ln -s "$PWD" ../cdda-voxel-studio/vendor/mesh/cdda-cubeclysm-3d
 ## Building
 
 ```sh
-npm install
 node tools/cubeclysm/build.mjs --only mon_zombie,shorts             # recipes → sources/cubeclysm/ (headless Chromium)
 npm run bind -- --only mon_zombie,shorts                          # bind both models into meshset.json
 python3 .claude/skills/cubeclysm/scripts/cdda_check.py mon_zombie  # official description and size vs the model
@@ -81,8 +86,8 @@ node .claude/skills/cubeclysm/scripts/preview.mjs --out sheet.png mon_zombie   #
 For bulk binding, `npm run bind` selects props and `npm run select` selects characters, monsters
 and candidates.
 
-The check script expects cdda-voxel-studio and a CDDA checkout beside this folder. To point it
-elsewhere, set `STUDIO` and `CDDA`.
+The check script reads the CDDA descriptions from a Cataclysm-Vox checkout beside this folder. To
+point it elsewhere, set `CDDA`.
 
 ## Contributing
 

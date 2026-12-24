@@ -1,4 +1,4 @@
-// Render built Cubeclysm models in cdda-voxel-studio, turned to show the face, as one contact sheet.
+// Render built Cubeclysm models in the studio (studio/), turned to show the face, as one contact sheet.
 //
 //   node preview.mjs --out sheet.png mon_zombie_spitter mon_zombie_corrosive
 //   node preview.mjs --heads --out heads.png mon_zombie_spitter      (cropped to the heads)
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LIB = process.env.LIB ?? resolve(HERE, '../../../..');
-const STUDIO = process.env.STUDIO ?? resolve(LIB, '../cdda-voxel-studio');
+const STUDIO = process.env.STUDIO ?? join(LIB, 'studio');
 const PORT = 5182;
 
 const args = process.argv.slice(2);
@@ -29,7 +29,7 @@ const rot = Number(flag('--rot') ?? 150); // turn (degrees): 150 shows a north-f
 const ids = args;
 if (!ids.length) { console.error('usage: node preview.mjs [--heads] [--group zombies] --out sheet.png <id>...'); process.exit(1); }
 
-const { chromium } = await import(join(STUDIO, 'node_modules/playwright/index.mjs'));
+const { chromium } = await import(join(LIB, 'node_modules/playwright/index.mjs'));
 const src = group ? join(LIB, 'sources/cubeclysm', group) : join(LIB, 'models/cubeclysm/monsters');
 const set = join(LIB, '.preview');
 const link = join(STUDIO, 'vendor/mesh/zz-preview');
@@ -39,6 +39,7 @@ mkdirSync(set, { recursive: true });
 symlinkSync(src, join(set, 'm'));
 writeFileSync(join(set, 'meshset.json'), JSON.stringify({ name: 'preview', models: ids.map((id) => ({ file: `m/${id}.glb`, rotY: rot })) }));
 try { lstatSync(link); unlinkSync(link); } catch { /* none */ }
+mkdirSync(dirname(link), { recursive: true });
 symlinkSync(set, link);
 
 const up = async () => { try { return (await fetch(`http://127.0.0.1:${PORT}/`)).ok; } catch { return false; } };
@@ -96,7 +97,7 @@ try {
   const shots = [];
   for (const id of ids) {
     if (!existsSync(join(src, `${id}.glb`))) { console.error(`missing ${join(src, id)}.glb`); continue; }
-    await page.goto(`http://127.0.0.1:${PORT}/?kind=vox&id=${encodeURIComponent(`mesh:zz-preview:m/${id}.glb`)}&lang=zh_CN`);
+    await page.goto(`http://127.0.0.1:${PORT}/?kind=vox&id=${encodeURIComponent(`mesh:zz-preview:m/${id}.glb`)}&inspect=0&lang=zh_CN`);
     await page.waitForFunction('Boolean(window.__editor?.ready && window.__editor.measure)', null, { timeout: 60000 });
     await page.evaluate(() => { document.querySelector('[data-view="front"]').click(); for (const k of ['wall', 'person', 'bbox', 'grid']) { const b = document.querySelector(`[data-toggle="${k}"]`); if (b?.classList.contains('on')) b.click(); } });
     await page.waitForTimeout(600);

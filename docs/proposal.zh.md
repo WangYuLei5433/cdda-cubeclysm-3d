@@ -10,6 +10,7 @@
 > - **动画**：身体动画（`Idle` / `Walk` / `Attack` / `Death`）尚未提供；新增了独立于骨骼的 `FX` 特效循环。
 > - **贴图**：每个模型带一张贴图集，不只用顶点色。
 > - **DEADWOOD**：17 件武器已按 CC BY 4.0 署名收入 `models/deadwood/`，保留原授权。
+> - **工作室**：cdda-voxel-studio 已并入本仓库的 `studio/` 目录，文中提到它时均指该目录。
 > - **仓库**：库名为 cdda-cubeclysm-3d，严格按 id 映射（`"match": "exact"`）。
 
 ## 摘要

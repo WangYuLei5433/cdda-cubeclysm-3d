@@ -59,8 +59,9 @@ function bollards(p) { const c = board(p), y = enamel(0xd8b02c); [[-310, 0], [0,
 void masonry;
 
 export const FENCES = { t_chainfence: [chainFence], t_chainfence_posts: [metalPosts], t_privacy_fence: [privacyFence], t_concrete_railing: [concreteRailing], t_railing: [woodRailing], t_metal_railing: [metalRailing], t_glass_railing: [glassRailing], t_fence: [picket], t_splitrail_fence: [splitRail], t_fence_barbed: [barbed], t_fence_post: [fencePosts], t_fence_rope: [ropeFence], t_chickenwire_fence: [chickenFence], t_fence_metal: [metalFence] };
-const G = (o) => [(p) => glassWall(p, o)];
+/** `alongWall`: engines turn it along the wall it stands in, half runs at its corners. */
+const ALONG = { alongWall: true }, G = (o) => [(p) => glassWall(p, o), ALONG];
 export const WALL_MODELS = {
   t_wall_glass: G({ frame: 0x969ea2, tone: 0xa8d8e2 }), t_wall_glass_lab: G({ frame: 0xe2e3df, tone: 0xa8d8e2 }), t_wall_glass_alarm: G({ frame: 0x969ea2, tone: 0xa8d8e2, alarm: true }), t_reinforced_glass: G({ frame: 0x6d7478, tone: 0x9ccad6, t: 14, wired: true }), t_reinforced_glass_lab: G({ frame: 0xe2e3df, tone: 0x9ccad6, t: 14, wired: true }), t_laminated_glass: G({ frame: 0x7f888b, tone: 0x9cd2c4, layered: true }),
-  t_reinforced_glass_shutter: [(p) => shutterWall(p, {})], t_reinforced_glass_shutter_open: [(p) => shutterWall(p, { open: true })], t_metal_ventilation_shutter: [ventWall], t_palisade: [(p) => palisade(p, {})], t_palisade_embrasure: [(p) => palisade(p, { slit: true })], t_embrasure_log: [logEmbrasure], t_column: [(p) => column(p, { q: 300 })], t_little_column: [(p) => column(p, { q: 165 })], t_support_l: [beam], t_bollard: [bollards],
+  t_reinforced_glass_shutter: [(p) => shutterWall(p, {}), ALONG], t_reinforced_glass_shutter_open: [(p) => shutterWall(p, { open: true }), ALONG], t_metal_ventilation_shutter: [ventWall, ALONG], t_palisade: [(p) => palisade(p, {})], t_palisade_embrasure: [(p) => palisade(p, { slit: true })], t_embrasure_log: [logEmbrasure], t_column: [(p) => column(p, { q: 300 })], t_little_column: [(p) => column(p, { q: 165 })], t_support_l: [beam], t_bollard: [bollards],
 };

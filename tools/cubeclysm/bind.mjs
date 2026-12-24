@@ -7,7 +7,7 @@ const sources = join(root, 'sources/cubeclysm');
 const modelDir = 'models/cubeclysm';
 const own = { author: 'cdda-cubeclysm-3d contributors', license: 'CC-BY-SA-3.0' };
 const propGroups = ['terrain', 'furniture', 'vehicles', 'items', 'fields', 'traps'];
-const propKeys = ['surface', 'surfaceFaces', 'opening', 'faceWall', 'faceOut', 'interior'];
+const propKeys = ['surface', 'surfaceFaces', 'opening', 'door', 'alongWall', 'faceWall', 'faceOut', 'interior'];
 /** The shared humanoid motion's recipe id (page/motion.js MOTION_ID). */
 const MOTION_ID = 'humanoid_motion';
 const { values } = parseArgs({ options: { only: { type: 'string' }, characters: { type: 'boolean' } } });

@@ -6,7 +6,8 @@ This repository holds files under two licences. Each model's licence is also sta
 | Files | Licence |
 | --- | --- |
 | `models/cubeclysm/` — every Cubeclysm model (zombies, characters, candidates, hair samples), built from the recipes in `tools/cubeclysm/`; `tools/cubeclysm/faces/` (face parts); `docs/` | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), the licence of CDDA and CDDA-Tilesets. Attribution: *"Cubeclysm" by the cdda-cubeclysm-3d contributors, CC BY-SA 3.0*. |
-| Code: `tools/` and `.claude/skills/` | MIT, below. |
+| CDDA-derived data: `studio/public/data/cdda/`, `studio/tools/editor/names/`; and `studio/tools/classify/builtin-kinds.mjs`, whose rules are ported from cataclysm-3d | CC BY-SA 3.0, like CDDA. |
+| Code: `tools/`, the rest of `studio/`, and `.claude/skills/` | MIT, below. |
 
 Contributions are accepted under these terms: a new model under CC BY-SA 3.0, or an outside model
 under its own compatible licence (such as CC0 or CC BY) with its attribution kept. See
@@ -15,6 +16,7 @@ under its own compatible licence (such as CC0 or CC BY) with its attribution kep
 ## MIT licence (code)
 
 Copyright (c) 2026 the cdda-cubeclysm-3d contributors
+Copyright (c) 2026 Wang yulei (`studio/`)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,

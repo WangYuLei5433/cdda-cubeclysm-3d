@@ -11,7 +11,7 @@ block volume relative to the built mon_zombie and the lowest parts (they should 
 
 Paths (override with env vars):
   LIB     the library root            (default: four levels up from this script)
-  STUDIO  cdda-voxel-studio            (default: $LIB/../cdda-voxel-studio)
+  STUDIO  the studio folder           (default: $LIB/studio)
   CDDA    CDDA data/json (descriptions) (default: $LIB/../Cataclysm-Vox/vendor/cdda/data/json)
 """
 import glob
@@ -24,7 +24,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.environ.get('LIB') or os.path.abspath(os.path.join(HERE, '../../../..'))
-STUDIO = os.environ.get('STUDIO') or os.path.join(LIB, '../cdda-voxel-studio')
+STUDIO = os.environ.get('STUDIO') or os.path.join(LIB, 'studio')
 CDDA = os.environ.get('CDDA') or os.path.join(LIB, '../Cataclysm-Vox/vendor/cdda/data/json')
 DATA = os.path.join(STUDIO, 'public/data/cdda')
 ZOMBIE_L = 62.5

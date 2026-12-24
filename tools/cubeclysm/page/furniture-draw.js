@@ -50,6 +50,15 @@ export function within(c, { at = [0, 0, 0], rx = 0, ry = 0, rz = 0, scale = 1 },
   c.at = old;
 }
 
+/** Draw parts into a node of the model that engines move by itself (a door's leaf), hung at `x`;
+ *  drawn at rest, `dx` and `ry` then move the node. Calls with one name share the node. */
+export function node(c, name, x, draw, { dx = 0, ry = 0 } = {}) {
+  const old = c.node, group = ((c.nodes ??= {})[name] ??= c.p.group(name, { at: [(x + dx) / 1000, 0, 0], rotY: ry }));
+  c.node = { group, x };
+  draw(group);
+  c.node = old;
+}
+
 /** Vitrified furniture: with `p.blackGlass` set, every part drawn turns to dark, glossy glass,
  *  but for materials marked `real`. */
 const smoke = (r, g, b) => { const v = Math.round(20 + ((r * 2 + g * 3 + b) / 6) * .2); return [v, v + 1, v + 9]; };
@@ -73,7 +82,7 @@ export function put(c, name, m, polys, opts = {}) {
   if (c.p.blackGlass && !m.real) m = m.kind === 'glass' ? { ...m, hex: 0x7d8290 } : { ...m, kind: m.kind === 'glow' ? 'enamel' : m.kind };
   const views = {}, faces = [], world = (q) => { const v = q.clone(); if (c.at) v.applyMatrix4(c.at); return v; };
   // Nothing reaches below the floor: what would is pressed flat on it (but with `p.below`: stairs, hatches). `p.shift` [x, z] moves a whole model.
-  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx, c.p.below ? v.y : Math.max(0, v.y), v.z + dz).multiplyScalar(.001); };
+  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx - (c.node?.x ?? 0), c.p.below ? v.y : Math.max(0, v.y), v.z + dz).multiplyScalar(.001); };
   const has = (k) => Boolean(opts[k]?.length || (opts.all?.length && k !== 'T' && k !== 'D'));
   for (const item of polys) {
     const q = item.q ?? item, n = normalOf(q), l = n.length();
@@ -91,7 +100,7 @@ export function put(c, name, m, polys, opts = {}) {
     const uv = (q) => { const a = (w.u(q) - u0) / (u1 - u0 || 1), b = (w.v(q) - v0) / (v1 - v0 || 1); return [w.mirror ? 1 - a : a, w.down ? b : 1 - b]; };
     list.forEach((q, i) => { const f = { p: q.map(out), uv: q.map(uv), side: k }; faces.push(i ? { ...f, of: sheet } : Object.assign(sheet, f)); });
   }
-  add(c.p, name, faces, (ctx, x, y, w, h, key) => paint(c, name, m, opts, faces, ctx, x, y, w, h, key), { metal: m.kind === 'steel' || Boolean(c.p.blackGlass && !m.real && m.kind !== 'glass'), glow: m.kind === 'glow', glass: m.kind === 'glass' });
+  add(c.p, name, faces, (ctx, x, y, w, h, key) => paint(c, name, m, opts, faces, ctx, x, y, w, h, key), { metal: m.kind === 'steel' || Boolean(c.p.blackGlass && !m.real && m.kind !== 'glass'), glow: m.kind === 'glow', glass: m.kind === 'glass', parent: c.node?.group });
 }
 /** A facet of one flat tone: all facets of a tone share two pixels. */
 function plain(c, faces, m, p, k) {
