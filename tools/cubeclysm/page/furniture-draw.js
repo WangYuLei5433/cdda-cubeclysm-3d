@@ -50,6 +50,11 @@ export function within(c, { at = [0, 0, 0], rx = 0, ry = 0, rz = 0, scale = 1 },
   c.at = old;
 }
 
+/** Vitrified furniture: with `p.blackGlass` set, every part drawn turns to dark, glossy glass,
+ *  but for materials marked `real`. */
+const smoke = (r, g, b) => { const v = Math.round(20 + ((r * 2 + g * 3 + b) / 6) * .2); return [v, v + 1, v + 9]; };
+const dark = (hex, k) => { const [r, g, b] = smoke(hex >> 16, (hex >> 8) & 255, hex & 255); return shade((r << 16) | (g << 8) | b, k); };
+
 /** The plane coordinates of a point in each picture, and which way its image runs. */
 const VIEW = {
   F: { u: (q) => q.x, v: (q) => q.y, mirror: true }, B: { u: (q) => q.x, v: (q) => q.y }, R: { u: (q) => q.z, v: (q) => q.y, mirror: true }, L: { u: (q) => q.z, v: (q) => q.y },
@@ -65,11 +70,15 @@ const FIGURED = new Set(['wood', 'stone', 'glass']);
  * { q, view } to name the picture). opts: marks per view (F, B, L, R, T, D) or for `all` sides.
  */
 export function put(c, name, m, polys, opts = {}) {
-  const views = {}, faces = [], out = (q) => { const v = q.clone(); if (c.at) v.applyMatrix4(c.at); return v.multiplyScalar(.001); };
+  if (c.p.blackGlass && !m.real) m = m.kind === 'glass' ? { ...m, hex: 0x7d8290 } : { ...m, kind: m.kind === 'glow' ? 'enamel' : m.kind };
+  const views = {}, faces = [], world = (q) => { const v = q.clone(); if (c.at) v.applyMatrix4(c.at); return v; };
+  // Nothing reaches below the floor: what would is pressed flat on it. `p.shift` [x, z] moves a whole model.
+  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx, Math.max(0, v.y), v.z + dz).multiplyScalar(.001); };
   const has = (k) => Boolean(opts[k]?.length || (opts.all?.length && k !== 'T' && k !== 'D'));
   for (const item of polys) {
     const q = item.q ?? item, n = normalOf(q), l = n.length();
     if (l < 1e-6) continue;
+    const ys = q.map((a) => world(a).y); if (Math.max(...ys) <= 0 && Math.min(...ys) < -.5) continue;
     n.divideScalar(l);
     const k = item.view ?? facing(n), straight = Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)) > .93;
     if ((straight || item.view || (FIGURED.has(m.kind) && !opts.crisp) || opts.wrap) && !(m.kind === 'flat' && !has(k)) && !(m.kind === 'glow' && !has(k))) (views[k] ??= []).push(q);
@@ -82,11 +91,11 @@ export function put(c, name, m, polys, opts = {}) {
     const uv = (q) => { const a = (w.u(q) - u0) / (u1 - u0 || 1), b = (w.v(q) - v0) / (v1 - v0 || 1); return [w.mirror ? 1 - a : a, w.down ? b : 1 - b]; };
     list.forEach((q, i) => { const f = { p: q.map(out), uv: q.map(uv), side: k }; faces.push(i ? { ...f, of: sheet } : Object.assign(sheet, f)); });
   }
-  add(c.p, name, faces, (ctx, x, y, w, h, key) => paint(c, name, m, opts, faces, ctx, x, y, w, h, key), { metal: m.kind === 'steel', glow: m.kind === 'glow', glass: m.kind === 'glass' });
+  add(c.p, name, faces, (ctx, x, y, w, h, key) => paint(c, name, m, opts, faces, ctx, x, y, w, h, key), { metal: m.kind === 'steel' || Boolean(c.p.blackGlass && !m.real && m.kind !== 'glass'), glow: m.kind === 'glow', glass: m.kind === 'glass' });
 }
 /** A facet of one flat tone: all facets of a tone share two pixels. */
 function plain(c, faces, m, p, k) {
-  const hex = shade(m.hex, k), key = `${hex}|${m.kind}`, own = c.dots.get(key), uv = p.map(() => [.5, .5]);
+  const hex = c.p.blackGlass && !m.real && m.kind !== 'glass' ? dark(m.hex, k > 1.02 ? 1.55 : k) : shade(m.hex, k), key = `${hex}|${m.kind}`, own = c.dots.get(key), uv = p.map(() => [.5, .5]);
   if (own) { faces.push({ p, uv, side: 'dot', of: own }); return; }
   const f = { p, uv, side: `#${hex}`, wm: DOT, hm: DOT };
   c.dots.set(key, f); faces.push(f);
@@ -119,6 +128,7 @@ function paint(c, name, m, opts, faces, ctx, x, y, w, h, key) {
     ctx.stroke();
   }
   for (const mark of [...(upright ? opts.all ?? [] : []), ...(opts[key] ?? [])]) mark(pic);
+  if (c.p.blackGlass && !m.real && m.kind !== 'glass') { const img = ctx.getImageData(x, y, w, h), d = img.data; for (let i = 0; i < d.length; i += 4) [d[i], d[i + 1], d[i + 2]] = smoke(d[i], d[i + 1], d[i + 2]); ctx.putImageData(img, x, y); }
 }
 /** Wood figure along the board: a few broad bands and fine lines that wander together; `board` px wide planks. */
 function grain(ctx, x, y, w, h, hex, r, along, board) {

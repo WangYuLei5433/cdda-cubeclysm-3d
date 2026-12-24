@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 
 import { fill, mix, rng, shade } from './paint.js';
 import { flat, planks } from './props.js';
+import { planterBox } from './furniture-wilds.js';
 
 const TAU = 2 * Math.PI;
 const UP = new Vector3(0, 1, 0);
@@ -469,21 +470,8 @@ function seedling(p, o = v(0, 0, 0), s = 1, name = 'sprout') {
   cluster(p, `${name}-soil`, v(o.x, o.y + .011, o.z), [.04 * s, .012, .04 * s], [0x4a3626, 0x5a4230, 0x6a4e38], .5, { sides: 6, style: 'fruit' });
 }
 
-/** A slatted wooden garden planter, 0.9 m square, 0.4 m high, full of soil. */
-function planter(p) {
-  const wood = 0x8a6a44, H = .4;
-  const slats = planks(`${p.id}-slats`, { wood, seam: shade(wood, .6), n: 1, vertical: false });
-  for (const [n, b] of [['n', [-.45, 0, -.45, .45, H, -.4]], ['s', [-.45, 0, .4, .45, H, .45]], ['w', [-.45, 0, -.4, -.4, H, .4]], ['e', [.4, 0, -.4, .45, H, .4]]]) {
-    // Drainage gaps: each wall is three slats.
-    for (let k = 0; k < 3; k++) {
-      const y0 = .02 + k * .13, y1 = y0 + .11;
-      p.box(`wall-${n}${k}`, [b[0], y0, b[2], b[3], y1, b[5]], slats, { ppm: 64 });
-    }
-  }
-  for (const [x, z] of [[-.45, -.45], [.4, -.45], [-.45, .4], [.4, .4]]) p.box(`post${x}${z}`, [x, 0, z, x + .05, H + .02, z + .05], flat(shade(wood, .8)), { ppm: 64 });
-  p.box('soil', [-.4, H - .08, -.4, .4, H - .04, .4], (ctx, x, y, w, h) => { fill(ctx, x, y, w, h, 0x4a3626); const r = rng(`${p.id}soil`); for (let i = 0; i < w * h / 6; i++) fill(ctx, x + Math.floor(r() * w), y + Math.floor(r() * h), 1, 1, r() < .5 ? 0x5a4230 : 0x3a2a1e); }, { ppm: 48 });
-  return H - .04;
-}
+/** The slatted garden planter shared with its other states (furniture-wilds.js); returns the soil height. */
+const planter = planterBox;
 
 const FLOWER_RECIPES = [
   { id: 'f_plant_seedling', desc: 'A seed that has just begun to sprout its first roots.', build: (p) => seedling(p) },
