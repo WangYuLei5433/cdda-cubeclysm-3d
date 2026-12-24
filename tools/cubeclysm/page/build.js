@@ -19,6 +19,7 @@ import { TRAPS } from './traps.js';
 import { SLAMFIRE_ITEMS } from './slamfire.js';
 import { CROSSBOW_ITEMS } from './crossbow.js';
 import { ROOF_ACCESS } from './roof-access.js';
+import { TERRAIN_REDRAW } from './terrain-redraw.js';
 import { ITEM_EXPANSION } from './item-expansion.js';
 import { ITEM_WORKSHOP } from './item-workshop.js';
 import { applyAxeVisual } from './axe-visuals.js';
@@ -62,7 +63,7 @@ window.lookPalette = () => ({ hairRef: HAIR_REF, hairColors: HAIR_COLORS, skins:
 window.buildAll = async (only = null) => {
   await loadFaces('/faces/');
   const out = [];
-  let all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
+  let all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.filter((r) => !TERRAIN_REDRAW.some((e) => e.id === r.id)).map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
   all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP.map(applyAxeVisual), ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS.map(applyAxeVisual), ...CATALOG_TOOLS.map(applyAxeVisual), ...ROBOT_ITEMS, ...MISC_ITEMS, ...FOOD_ITEMS, ...GUNS, ...MAGAZINES, ...AMMUNITION);
   // One source of geometry for gas containers across ammunition, tools and equipment.
@@ -189,10 +190,11 @@ window.buildAll = async (only = null) => {
     root.traverse((o) => { if (o.isMesh) triangles += o.geometry.attributes.position.count / 3; });
     const glb = new Uint8Array(await exporter.parseAsync(root, { binary: true, animations: clips }));
     await window.save(`${recipe.group}/${recipe.id}.glb`, b64(glb));
-    // The atlas ×8, to repaint (the glb keeps the real resolution). Not for the thousands of worn layers.
+    // The atlas ×4 (or `atlasScale`), to repaint (the glb keeps the real resolution). Not for the thousands of worn layers.
     if (recipe.group !== 'worn' && recipe.group !== 'look') {
       const big = document.createElement('canvas');
-      big.width = atlas.width * 4; big.height = atlas.height * 4;
+      const zoom = recipe.atlasScale ?? 4;
+      big.width = atlas.width * zoom; big.height = atlas.height * zoom;
       const ctx = big.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(atlas, 0, 0, big.width, big.height);

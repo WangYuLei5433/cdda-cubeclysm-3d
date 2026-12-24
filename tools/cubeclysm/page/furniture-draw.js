@@ -72,13 +72,13 @@ const FIGURED = new Set(['wood', 'stone', 'glass']);
 export function put(c, name, m, polys, opts = {}) {
   if (c.p.blackGlass && !m.real) m = m.kind === 'glass' ? { ...m, hex: 0x7d8290 } : { ...m, kind: m.kind === 'glow' ? 'enamel' : m.kind };
   const views = {}, faces = [], world = (q) => { const v = q.clone(); if (c.at) v.applyMatrix4(c.at); return v; };
-  // Nothing reaches below the floor: what would is pressed flat on it. `p.shift` [x, z] moves a whole model.
-  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx, Math.max(0, v.y), v.z + dz).multiplyScalar(.001); };
+  // Nothing reaches below the floor: what would is pressed flat on it (but with `p.below`: stairs, hatches). `p.shift` [x, z] moves a whole model.
+  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx, c.p.below ? v.y : Math.max(0, v.y), v.z + dz).multiplyScalar(.001); };
   const has = (k) => Boolean(opts[k]?.length || (opts.all?.length && k !== 'T' && k !== 'D'));
   for (const item of polys) {
     const q = item.q ?? item, n = normalOf(q), l = n.length();
     if (l < 1e-6) continue;
-    const ys = q.map((a) => world(a).y); if (Math.max(...ys) <= 0 && Math.min(...ys) < -.5) continue;
+    const ys = q.map((a) => world(a).y); if (!c.p.below && Math.max(...ys) <= 0 && Math.min(...ys) < -.5) continue;
     n.divideScalar(l);
     const k = item.view ?? facing(n), straight = Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)) > .93;
     if ((straight || item.view || (FIGURED.has(m.kind) && !opts.crisp) || opts.wrap) && !(m.kind === 'flat' && !has(k)) && !(m.kind === 'glow' && !has(k))) (views[k] ??= []).push(q);

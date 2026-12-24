@@ -42,7 +42,7 @@ npm run -s bind -- --only f_table,f_desk
 python3 tools/cubeclysm/furniture-sizes.py               # 与重绘前的尺寸对比（按旋转后的包围盒算，底面读数会偏低）
 ```
 
-下一项：墙、门、窗、栅栏，见 [terrain-redraw-list.zh.md](terrain-redraw-list.zh.md)。
+后续的墙、门、窗、栅栏等地形也已重绘，见 [terrain-redraw.zh.md](terrain-redraw.zh.md)。
 
 ## 绘制约定
 

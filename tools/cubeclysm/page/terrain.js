@@ -15,6 +15,7 @@ import { WORKSHOP_FURNITURE } from './furniture-workshop.js';
 import { EXOTIC_FURNITURE } from './furniture-exotic.js';
 import { VITRIFIED_FURNITURE } from './furniture-vitrified.js';
 import { FURNITURE_REDRAW } from './furniture-redraw.js';
+import { TERRAIN_REDRAW } from './terrain-redraw.js';
 import { VEHICLES } from './vehicles.js';
 import { ROAD_VEHICLES } from './road-vehicles.js';
 import { ITEMS } from './items.js';
@@ -1035,7 +1036,7 @@ const OPENING = { t_window: SHOP, t_window_alarm: SHOP, t_window_taped: SHOP, t_
 const openings = (list) => list.map((e) => ({ ...e, opening: OPENING[e.id] ?? DOMESTIC }));
 
 /** Phase-1 terrain, each with the kind of surface an engine may take its texture for. */
-/** Ids drawn anew in furniture-redraw.js: an older recipe of the same id is not built. */
-const REDRAWN = new Set(FURNITURE_REDRAW.map((e) => e.id));
+/** Ids drawn anew in furniture-redraw.js and terrain-redraw.js: an older recipe of the same id is not built. */
+const REDRAWN = new Set([...FURNITURE_REDRAW, ...TERRAIN_REDRAW].map((e) => e.id));
 
-export const TERRAIN = [...tag(GROUND, 'floor'), ...tag(ROOFS, 'roof'), ...tag(WALLS, 'wall'), ...DOORS, ...openings(WINDOWS), ...FENCES, ...TREES, ...FLOWERS, ...LOW_FURN, ...FURNITURE, ...FURNITURE_BATCH, ...WORLD_FURNITURE, ...MEDICAL_FURNITURE, ...WORKSHOP_FURNITURE, ...EXOTIC_FURNITURE, ...VITRIFIED_FURNITURE, ...VEHICLES, ...ROAD_VEHICLES, ...ITEMS, ...ITEMS2, ...STAIRS, ...SPIRAL_STAIRS, ...RAMPS, ...ITEMS3, ...ITEMS4, ...INVENTORY_PROPS, ...SHELTER_PROPS, ...CARRY_PROPS, ...COMMON_LOOT].filter((e) => !REDRAWN.has(e.id)).concat(FURNITURE_REDRAW).map((e) => ({ ppm: 64, ...e }));
+export const TERRAIN = [...tag(GROUND, 'floor'), ...tag(ROOFS, 'roof'), ...tag(WALLS, 'wall'), ...DOORS, ...openings(WINDOWS), ...FENCES, ...TREES, ...FLOWERS, ...LOW_FURN, ...FURNITURE, ...FURNITURE_BATCH, ...WORLD_FURNITURE, ...MEDICAL_FURNITURE, ...WORKSHOP_FURNITURE, ...EXOTIC_FURNITURE, ...VITRIFIED_FURNITURE, ...VEHICLES, ...ROAD_VEHICLES, ...ITEMS, ...ITEMS2, ...STAIRS, ...SPIRAL_STAIRS, ...RAMPS, ...ITEMS3, ...ITEMS4, ...INVENTORY_PROPS, ...SHELTER_PROPS, ...CARRY_PROPS, ...COMMON_LOOT].filter((e) => !REDRAWN.has(e.id)).concat(FURNITURE_REDRAW, TERRAIN_REDRAW).map((e) => ({ ppm: 64, ...e }));
