@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 import { buildMesh, fileUrl, type BuiltMesh, type LoadedMeshSet, type MeshItem, type Placement } from '../mesh/library';
+import { hasKit, VehicleKit } from '../mesh/kit';
 import { assembleInterior, type LayoutPart, type VehicleInterior, type VehicleParts } from '../mesh/vehicle';
 import { isMeshFile, MESH_ROLES, missingClips, sizeFields, type MeshEntry } from '../mesh/meshset';
 import { colorOf, terrainKind } from '../render/classify';
@@ -26,6 +27,8 @@ export interface Subject {
   /** The clip playing now (null: the model's rest pose). */
   playing?: string | null;
   play?(clip: string | null): void;
+  /** A vehicle put together from its parts, to take apart (kit-panel.ts). */
+  kit?: VehicleKit;
   /** Advance the animation by `dt` seconds (the stage calls it every frame). */
   update?(dt: number): void;
 }
@@ -145,6 +148,13 @@ export async function buildMeshSubject(item: MeshItem, match?: MeshMatch, tint?:
 export interface Assembler {
   set: LoadedMeshSet;
   vp: VehicleParts;
+}
+
+/** A kit model as the vehicle's CDDA blueprint puts it together. */
+export function assembleKit(subject: Subject, layout: LayoutPart[]): Subject {
+  if (!hasKit(subject.object)) return subject;
+  const kit = new VehicleKit(subject.object, layout);
+  return { ...subject, kit, notes: [...subject.notes, t('按 CDDA 部件拼装：{n} 个安装位置，每个零件都能单独损坏、拆下或更换', { n: new Set(kit.slots.map((s) => s.mount)).size })], update: (dt) => kit.update(dt) };
 }
 
 /** Put a vehicle's cabin parts (seats, controls, dashboard…) inside a whole-vehicle model. */

@@ -22,6 +22,7 @@ import { ROOF_ACCESS } from './roof-access.js';
 import { TERRAIN_REDRAW } from './terrain-redraw.js';
 import { ITEM_EXPANSION } from './item-expansion.js';
 import { ITEM_WORKSHOP } from './item-workshop.js';
+import { VEHICLE_KITS } from './vehicle-kit.js';
 import { applyAxeVisual } from './axe-visuals.js';
 import { ITEM_SUPPLY } from './item-supply.js';
 import { ITEM_MARKET } from './item-market.js';
@@ -73,6 +74,8 @@ window.buildAll = async (only = null) => {
     const previous = previousVessels.get(recipe.id);
     return { ...recipe, desc: previous?.desc, ...(previous?.ids && { ids: previous.ids }) };
   }));
+  // Vehicles put together from their parts (vehicle-kit.js).
+  all.push(...VEHICLE_KITS.map((r) => ({ ...r, group: r.dir })));
   // Worn layers (worn.js): each wearable as it looks on the body, for the wardrobe.
   all.push(...WORN);
   // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
@@ -156,6 +159,18 @@ window.buildAll = async (only = null) => {
         }
       }
     }
+    if (recipe.batchByNode) {
+      // Every node keeps its place (parts that come off or move); its own blocks become one mesh per material.
+      root.traverse((node) => {
+        const own = node.children.filter((child) => child.isMesh);
+        for (const [material, meshes] of Map.groupBy(own, (mesh) => mesh.material)) {
+          if (meshes.length < 2) continue;
+          node.remove(...meshes);
+          node.add(new THREE.Mesh(mergeGeometries(meshes.map((mesh) => mesh.geometry)), material));
+          for (const mesh of meshes) mesh.geometry.dispose();
+        }
+      });
+    }
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root, recipe.preciseBounds);
     const size = box.getSize(new THREE.Vector3());
@@ -216,7 +231,7 @@ window.buildAll = async (only = null) => {
     const slab = blocks.find((b) => b.name === 'tile');
     const surfaceFaces = recipe.surface === 'wall' && blocks.length === 1 && blocks[0].name === 'wall' ? { side: blocks[0].atlasRects.front, top: blocks[0].atlasRects.top }
       : (recipe.surface === 'floor' || recipe.surface === 'roof') && slab ? { top: slab.atlasRects.top } : undefined;
-    out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, door: recipe.door, alongWall: recipe.alongWall, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
+    out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, door: recipe.door, alongWall: recipe.alongWall, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, kit: recipe.kit, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
   }
   return out;
 };

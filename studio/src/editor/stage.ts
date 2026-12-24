@@ -16,7 +16,7 @@ export interface StageOptions {
   person: boolean;
   bbox: boolean;
   wireframe: boolean;
-  /** Hide nodes named `roof` (a vehicle's roof), to look inside. */
+  /** Hide a vehicle's roof, to look inside. */
   cutaway: boolean;
 }
 
@@ -30,6 +30,9 @@ export interface Measure {
 }
 
 const GRID = 9;
+
+/** A vehicle's roof: a node of that name, or the roof slots of a kit (src/mesh/kit.ts). */
+export const isRoof = (o: THREE.Object3D): boolean => o.name === 'roof' || o.userData.slot === 'roof';
 
 
 export class Stage {
@@ -48,8 +51,12 @@ export class Stage {
   options: StageOptions = { grid: true, wall: true, person: true, bbox: true, wireframe: false, cutaway: false };
   /** Called after each frame (tests read the renderer's state). */
   onFrame: (() => void) | null = null;
+  /** Called when the object (not a drag over it) is clicked: what was hit, or null beside it. */
+  onPick: ((hit: THREE.Object3D | null) => void) | null = null;
   /** Called before each frame with the seconds since the last one (the shown model's animation). */
   tick: ((dt: number) => void) | null = null;
+  /** The object's front is its −Z (vehicles): the preset views come from that side. */
+  frontAway = false;
   private readonly clock = new THREE.Clock();
   frames = 0;
 
@@ -77,6 +84,12 @@ export class Stage {
     void this.buildPerson();
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement ?? canvas);
     this.resize();
+    let from: [number, number] | null = null;
+    canvas.addEventListener('pointerdown', (e) => { from = e.button === 0 ? [e.clientX, e.clientY] : null; });
+    canvas.addEventListener('pointerup', (e) => {
+      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5) this.onPick?.(this.hit(e.clientX, e.clientY));
+      from = null;
+    });
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
@@ -88,6 +101,22 @@ export class Stage {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.inspector.resize(w / h);
+  }
+
+  /** The shown object's nearest visible mesh under a point of the page. */
+  private hit(x: number, y: number): THREE.Object3D | null {
+    const r = this.canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), this.inspector.active ? this.inspector.camera : this.camera);
+    const seen = (o: THREE.Object3D | null): boolean => !o || (o.visible && seen(o.parent));
+    return ray.intersectObject(this.subjectRoot, true).find((h) => seen(h.object))?.object ?? null;
+  }
+
+  /** Where the middle of an object's visible meshes is on the canvas, in pixels (tests). */
+  project(object: THREE.Object3D): [number, number] {
+    const box = new THREE.Box3();
+    object.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) box.expandByObject(o); });
+    const p = box.getCenter(new THREE.Vector3()).project(this.inspector.active ? this.inspector.camera : this.camera);
+    return [((p.x + 1) / 2) * this.canvas.clientWidth, ((1 - p.y) / 2) * this.canvas.clientHeight];
   }
 
   private frame(): void {
@@ -185,8 +214,8 @@ export class Stage {
   measure(): Measure {
     this.subjectRoot.updateMatrixWorld(true);
     const box = new THREE.Box3();
-    this.subjectRoot.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh && o.visible) box.expandByObject(o, true);
+    this.subjectRoot.traverseVisible((o) => {
+      if ((o as THREE.Mesh).isMesh) box.expandByObject(o, true);
     });
     this.subjectBox = box;
     this.openGround(box);
@@ -234,7 +263,7 @@ export class Stage {
     this.person.visible = this.options.person;
     this.bboxHelper.visible = this.options.bbox && !this.subjectBox.isEmpty();
     this.subjectRoot.traverse((o) => {
-      if (o.name === 'roof') o.visible = !this.options.cutaway;
+      if (isRoof(o)) o.visible = !this.options.cutaway;
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
@@ -253,6 +282,7 @@ export class Stage {
     const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.6);
     const distance = radius / Math.sin((this.camera.fov * Math.PI) / 360) * 1.05;
     const dir = { iso: new THREE.Vector3(0.75, 0.6, 1), front: new THREE.Vector3(0, 0.12, 1), side: new THREE.Vector3(1, 0.12, 0), top: new THREE.Vector3(0, 1, 0.0001) }[view].normalize();
+    if (this.frontAway && (view === 'iso' || view === 'front')) dir.z *= -1;
     this.controls.target.copy(centre);
     this.camera.position.copy(centre).addScaledVector(dir, distance);
     this.camera.near = Math.max(0.01, distance / 200);

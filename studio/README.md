@@ -51,6 +51,11 @@ Objects up to 1.25 tiles across (items up to 2.5) open in the close-up, larger o
 fields on their tile. The button changes this for the small or the large ones and the browser
 remembers it; `?inspect=1` or `?inspect=0` fixes it for one page.
 
+A vehicle put together from its CDDA parts (meshset `kit`, so far the sedans, `car_sedan*`) has a
+panel over the view: whole, crashed, stripped, armored or down to its frame, doors open or shut,
+the paint. Click a part of the car to break it, take it off, hang a curtain in its window or put
+another CDDA part in its place.
+
 ## Voxel sets
 
 A voxel set is a folder holding a `voxelset.json` and `.vox` files. The format is described in
@@ -181,7 +186,7 @@ npm run test:browser   # Playwright; voxel tests need vendor/voxel/starter
 | --- | --- |
 | `src/vox/` | `.vox` reader and writer, greedy mesher, `voxelset.json` reader and writer, lookup |
 | `src/mesh/` | `meshset.json` reader, model loading and placement |
-| `src/editor/` | the studio interface; `inspect.ts` is the close-up |
+| `src/editor/` | the studio interface; `inspect.ts` is the close-up, `kit-panel.ts` takes vehicles apart (`src/mesh/kit.ts`) |
 | `tools/editor/` | catalog generator and dev-server endpoints |
 | `tools/classify/` | built-in model type table |
 

@@ -14,8 +14,9 @@ import { VoxMatcher, voxId, type BuiltinKinds, type VoxMatch } from '../vox/matc
 import { applyNames, EMPTY_CATALOG, search, STATUS_LABEL, type CatalogEntry, type CatalogIndex, type CatalogKind, type CatalogNames, type EditorCatalog, type Status } from './catalog';
 import { lang, LANGS, listSep, setLang, t, type Lang } from './i18n';
 import { esc, inspectHtml, measureHtml, renderInspector } from './inspector';
-import { Stage, type Measure, type View } from './stage';
-import { addInterior, buildMeshSubject, buildPlaceholder, buildVoxSubject, placeholderSize, type Assembler, type MeshMatch, type Subject } from './subject';
+import { KitPanel } from './kit-panel';
+import { isRoof, Stage, type Measure, type View } from './stage';
+import { addInterior, assembleKit, buildMeshSubject, buildPlaceholder, buildVoxSubject, placeholderSize, type Assembler, type MeshMatch, type Subject } from './subject';
 import { ThumbnailCache } from './thumbs';
 import { branchOf, buildTree, inBranch, KIND_NAME, KINDS, pathOf, trail, type Kind, type TreeNode } from './tree';
 
@@ -55,7 +56,7 @@ const assemblers: Assembler[] = (await Promise.all(meshSets.filter((s) => typeof
   const vp = await fetchJson<VehicleParts>(fileUrl(s.base, s.set.vehicleParts as string));
   return vp ? { set: s, vp } : null;
 }))).filter((a): a is Assembler => a !== null);
-const vehicleLayouts: VehicleLayouts = assemblers.length && catalogVersion ? (await fetchJson<VehicleLayouts>(`/data/cdda/${catalogVersion.id}/vehicle-layouts.json`)) ?? {} : {};
+const vehicleLayouts: VehicleLayouts = catalogVersion ? (await fetchJson<VehicleLayouts>(`/data/cdda/${catalogVersion.id}/vehicle-layouts.json`)) ?? {} : {};
 const meshMatcher = new VoxMatcher<MeshEntry, LoadedMeshSet, MeshItem>(meshSets, catalog, builtinKinds, meshItems, meshItemKey);
 const voxMatch = (kind: Tab, id: string, v = 0) => (kind === 'vox' || !matcher.active ? null : matcher.find(kind, id, v));
 const meshMatch = (kind: Tab, id: string, v = 0) => (kind === 'vox' || !meshMatcher.active ? null : meshMatcher.find(kind, id, v));
@@ -185,6 +186,7 @@ const nameById = new Map<string, string>();
 for (const k of ['ter', 'furn', 'item', 'monster', 'vehicle', 'vpart', 'field', 'trap'] as const) for (const e of catalog[k]) nameById.set(k === 'vpart' ? `vp_${e.id}` : e.id, e.name);
 const idName = (id: string): string | undefined => nameById.get(id) ?? CHARACTER_NAMES[id];
 setIdNamer(idName);
+const kitPanel = new KitPanel($('#ed-kit'), catalog.vpart.map((e) => e.id), (id) => idName(`vp_${id}`) ?? id);
 /** A set entry's own display name (`names`: { zh_CN, en, ru }), for files bound to nothing. */
 function ownName(entries: Record<string, unknown>[]): string | null {
   const n = entries.find((e) => e.names && typeof e.names === 'object')?.names as Record<string, string> | undefined;
@@ -418,6 +420,7 @@ function entryOf(sel: { kind: Tab; id: string }): CatalogEntry | undefined {
 function buildFor(kind: Tab, entry: CatalogEntry, v: number, from?: Source): Promise<Subject> {
   if (kind === 'vox') {
     const mesh = meshItems.get(entry.id);
+    if (mesh?.entries.some((e) => e.kit)) return buildMeshSubject(mesh).then((s) => assembleKit(s, vehicleLayouts[[mesh.entries[0].id ?? []].flat()[0]] ?? []));
     return mesh ? buildMeshSubject(mesh) : buildVoxSubject(voxItems.get(entry.id)!);
   }
   const tintOf = (e: { tint?: unknown }) => (e.tint ? colorOf(entry.color) : undefined);
@@ -433,6 +436,7 @@ function buildFor(kind: Tab, entry: CatalogEntry, v: number, from?: Source): Pro
 /** A whole-vehicle model with an `interior`: its cabin parts from the set that models vehicle parts. */
 async function withInterior(kind: Tab, id: string, e: MeshEntry, built: Promise<Subject>): Promise<Subject> {
   const subject = await built;
+  if (e.kit) return assembleKit(subject, vehicleLayouts[id] ?? []);
   const interior = e.interior as VehicleInterior | undefined;
   const a = kind === 'vehicle' && interior ? assemblers[0] : undefined;
   return a && vehicleLayouts[id] ? addInterior(subject, a, vehicleLayouts[id], interior!) : subject;
@@ -448,6 +452,7 @@ async function show(): Promise<void> {
     $('.ed-stage').classList.remove('inspecting');
     subject = null;
     measure = null;
+    kitPanel.show(null);
     renderToolbar();
     $('#ed-inspector').innerHTML = `<p class="ed-empty">${t('从左侧选择一个对象。')}</p>`;
     $('#ed-measure').innerHTML = '';
@@ -475,6 +480,8 @@ async function show(): Promise<void> {
   subject = built;
   measure = stage.show(built.object);
   stage.tick = built.update ?? null;
+  kitPanel.show(built.kit ?? null);
+  stage.frontAway = Boolean(built.kit);
   setInspect(wantsInspect());
   const shown: Status = trying ? (meshItems.has(trying) ? 'mesh' : 'voxel') : !chosen || chosen === sources[0] ? status(sel.kind, entry) : chosen.format === 'vox' ? 'voxel' : chosen.format === 'mesh' ? 'mesh' : 'none';
   renderInspector($('#ed-inspector'), { kind: sel.kind, branch: branchLabel(objectPath(sel.kind, entry)), entry, status: shown, subject: built });
@@ -647,7 +654,7 @@ function setSource(key: string): void {
 const VIEWS: [View, string][] = [['iso', t('斜视')], ['front', t('正面')], ['side', t('侧面')], ['top', t('俯视')]];
 const TOGGLES: [keyof Stage['options'], string][] = [['grid', t('网格')], ['wall', t('参照墙')], ['person', t('参照人')], ['bbox', t('包围盒')], ['wireframe', t('线框')], ['cutaway', t('剖开车顶')]];
 /** Does the shown object have a roof to lift off (vehicles)? */
-const hasRoof = () => { let found = false; subject?.object.traverse((o) => { if (o.name === 'roof') found = true; }); return found; };
+const hasRoof = () => { let found = false; subject?.object.traverse((o) => { if (isRoof(o)) found = true; }); return found; };
 
 function renderToolbar(): void {
   const close = stage.inspector.active;
@@ -748,6 +755,7 @@ document.querySelector('.ed-toolbar')!.addEventListener('click', (e) => {
   } else if (b.dataset.toggle) {
     const k = b.dataset.toggle as keyof Stage['options'];
     stage.setOptions({ [k]: !stage.options[k] });
+    if (k === 'wireframe') subject?.kit?.setWireframe(stage.options.wireframe);
     renderToolbar();
   } else if (b.dataset.variant) {
     variant = Math.max(0, variant + Number(b.dataset.variant));
@@ -757,6 +765,9 @@ document.querySelector('.ed-toolbar')!.addEventListener('click', (e) => {
     renderToolbar();
   }
 });
+
+// A vehicle made of parts: a click picks one (kit-panel.ts).
+stage.onPick = (hit) => { if (subject?.kit) kitPanel.pick(subject.kit.slotOf(hit)); };
 
 stage.canvas.tabIndex = 0;
 stage.canvas.addEventListener('keydown', (e) => {
@@ -822,6 +833,9 @@ Object.assign(window, {
     setLayout: (l: Layout, size?: CellSize) => setLayout(l, size),
     tree: () => tree,
     setBranch: (path: string) => setBranch(path),
+    get kit() { return subject?.kit && { selected: subject.kit.selected?.key ?? null, mounted: Object.fromEntries(subject.kit.mounted), shown: subject.kit.slots.flatMap((s) => s.looks.filter((l) => l.node.visible).map((l) => `${s.key}/${l.node.name.replace(/_\d+$/, '')}`)), turned: Object.fromEntries(subject.kit.slots.filter((s) => s.swing).map((s) => [s.key, s.turned])) }; },
+    /** Where a kit slot's middle is on the canvas (pixels). */
+    project: (key: string) => { const slot = subject?.kit?.slots.find((x) => x.key === key); return slot ? stage.project(slot.node) : null; },
     get world() { return { ...WORLD }; },
     get inspect() { return { active: stage.inspector.active, zoom: stage.inspector.zoom, turned: stage.inspector.turned }; },
     catalogSizes: Object.fromEntries(KIND_IDS.map((k) => [k, entriesOf(k).length])),

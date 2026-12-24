@@ -301,7 +301,8 @@ const armored = { ...suv, length: 5.18, width: 2.18, belt: 1.31, height: 1.97, c
 // is CDDA's station wagon, `car_sedan` the sedan). Vehicles with a body of their own (helicopters,
 // APCs, the Beetle, tandem motorcycles, the Wienermobile…) stay unbound until they get a model.
 const lineup = [
-  ['sedan', sedan, 'car_sedan car_sedan_diesel_i4 car_sedan_diesel_v6 car_sedan_electric car_sedan_luxury_electric car_sedan_luxury_v6 car_sedan_sports_electric car_sedan_sports_v12 car_sedan_sports_v6 car_sedan_v8 car_fbi'],
+  // The other sedans are put together from their parts (vehicle-kit.js).
+  ['sedan', sedan, 'car_fbi'],
   ['town', { ...sedan, length: 4.90, width: 1.87, cabin: [.304, .465, .685, .812], color: 0x515658 }, 'car_town car_town_budget car_town_budget_superior car_town_diesel car_town_diesel_budget'],
   ['coupe', coupe, 'car_coupe car_coupe_diesel_i4 car_coupe_diesel_v6 car_coupe_electric car_coupe_luxury_electric car_coupe_luxury_v6'],
   ['sports', { ...coupe, length: 4.37, width: 1.86, height: 1.17, cabin: [.301, .499, .620, .827], nose: .73, belt: .73, color: 0x997849, chrome: false }, 'car_coupe_muscle car_coupe_sports_electric car_coupe_sports_v12 car_coupe_sports_v6 car_racing_electric car_sports car_sports_electric car_super_electric car_super_electric_alt car_super_v12'],
