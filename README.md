@@ -72,6 +72,7 @@ zoom, right-drag to shift, double-click to reset. See [studio/README.md](studio/
 | `docs/standard.zh.md` | **Design and constraints** (the current standard) |
 | `docs/proposal.zh.md` | The original proposal (a discussion draft) |
 | `docs/census.zh.md` | **What to model next**: how often each CDDA object appears in play (sampled from the real engine), ranked per category, with coverage; full tables in `docs/census/*.csv` |
+| `docs/vehicle-redraw.zh.md` | **Vehicles**: the part-by-part approach, what is done, and the plan for pickups and vans |
 | `.claude/skills/cubeclysm/` | The Claude Code skill for making models in this style, with the CDDA check and preview scripts |
 
 ## Building
