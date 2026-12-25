@@ -142,11 +142,12 @@ export const RECIPES = [
 // description changes: `outfit`, `wear` and `face` merge over the base's; `gear`/`fx` replace the
 // base's when given, `more`/`moreFx` add to them and `drop` removes some.
 const recipeOf = (id) => RECIPES.find((r) => r.id === id);
-function variant(baseId, o) {
-  const b = recipeOf(baseId);
+/** A recipe built on another (its id, or the recipe itself). Also used by monsters-human.js. */
+export function variant(baseId, o) {
+  const b = (typeof baseId === 'string' ? recipeOf(baseId) : baseId);
   const { more = [], drop = [], moreFx = [], ...rest } = o;
   return {
-    ...b, ...rest, base: baseId,
+    ...b, ...rest, base: b.id,
     outfit: o.newOutfit ? o.newOutfit : { ...b.outfit, ...o.outfit },
     wear: { ...b.wear, ...o.wear },
     face: { ...b.face, ...o.face },

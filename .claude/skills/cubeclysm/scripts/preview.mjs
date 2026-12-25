@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LIB = process.env.LIB ?? resolve(HERE, '../../../..');
 const STUDIO = process.env.STUDIO ?? join(LIB, 'studio');
-const PORT = 5182;
+const PORT = Number(process.env.PORT ?? 5182);
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };

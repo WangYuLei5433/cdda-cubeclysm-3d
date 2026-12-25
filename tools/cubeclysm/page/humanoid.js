@@ -27,9 +27,9 @@ export const BODIES = {
   giant: { head: 0.38, neck: 0, torsoH: 1.1, torsoW: 1.18, torsoD: 0.72, armW: 0.4, armD: 0.4, upperArm: 0.5, forearm: 0.48, hand: 0.3, handW: 0.42, legW: 0.36, legD: 0.38, thigh: 0.55, shin: 0.45, foot: 0.12, footD: 0.46, hunch: 0.2, headDrop: -0.12 },
 };
 
-const B = (x0, y0, z0, x1, y1, z1) => new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
+export const B = (x0, y0, z0, x1, y1, z1) => new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
 /** A box centred on x and z, from y0 to y1. */
-const C = (w, y0, y1, d, x = 0, z = 0) => B(x - w / 2, y0, z - d / 2, x + w / 2, y1, z + d / 2);
+export const C = (w, y0, y1, d, x = 0, z = 0) => B(x - w / 2, y0, z - d / 2, x + w / 2, y1, z + d / 2);
 const joint = (parent, name, x, y, z) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y, z); parent.add(g); return g; };
 
 /** A painter that fills a block in one colour, with an optional extra drawing per side. */
@@ -134,6 +134,8 @@ export function buildHumanoid(recipe) {
   for (const f of recipe.fx ?? []) FX[f](H);
   jointCaps(H);
   pose(H, recipe.pose ?? (crawler ? 'crawl' : 'stand'));
+  // For poses that do not solve the ground themselves.
+  if (recipe.grounded) ground(H);
   blocks.push(...fx.blocks);
   const clip = fx.clip();
   const clips = clip ? [clip] : [];
@@ -173,18 +175,22 @@ function bulkUp(base, k) {
 }
 
 /** Shift the body so its lowest block rests on y = 0 (poses whose contact points are hard to solve). */
-function ground(H) {
+export function ground(H) {
   H.root.updateMatrixWorld(true);
   let low = Infinity;
   for (const bl of H.blocks) {
-    if (/^fx_(drip|flake|puff)/.test(bl.parent.name)) continue;
+    if (/^fx_(drip|flake|puff|ghost)/.test(bl.parent.name)) continue;
     low = Math.min(low, bl.box.clone().applyMatrix4(bl.parent.matrixWorld).min.y);
   }
   if (Number.isFinite(low)) H.body.position.y -= low;
 }
 
+/** Further poses, by name: `(H) => …` turning the joints (monsters-human-kit.js adds the armed ones). */
+export const POSES = {};
+
 /** Poses: standing (arms hanging), reaching (the classic shamble), crawling. */
 function pose(H, name) {
+  if (POSES[name]) { POSES[name](H); return; }
   const { body, head, arms, legs } = H;
   if (name === 'reach') {
     for (const L of ['L', 'R']) { arms[L].upper.rotation.x = 1.25 + (L === 'L' ? 0.1 : -0.05); arms[L].fore.rotation.x = 0.15; }

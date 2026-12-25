@@ -38,7 +38,11 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
-  page.on('pageerror', (e) => console.error('page error:', e.message));
+  // A module that does not load leaves nothing to wait for.
+  let broken;
+  const failed = new Promise((_, no) => { broken = no; });
+  failed.catch(() => {});
+  page.on('pageerror', (e) => { console.error('page error:', e.stack ?? e.message); broken(e); });
   page.on('console', (m) => { if (m.type() === 'error') console.error('page:', m.text()); });
   await page.exposeFunction('save', (path, data) => {
     const file = join(OUT, path);
@@ -50,7 +54,7 @@ try {
   });
   await page.goto(`${origin}/page/index.html`);
   // The page's modules may still be loading data (worn.js reads worn-data.json) after `load`.
-  await page.waitForFunction(() => typeof window.buildAll === 'function' && typeof window.seedFaces === 'function', null, { timeout: 120_000 });
+  await Promise.race([failed, page.waitForFunction(() => typeof window.buildAll === 'function' && typeof window.seedFaces === 'function', null, { timeout: 120_000 })]);
   // Face parts: seeded from faces.js the first time (or with --seed-faces); after that the PNGs
   // in tools/cubeclysm/faces/ are the source, so repainted parts are kept.
   // Parts new in faces.js are seeded every build; existing PNGs are kept (unless --seed-faces),
