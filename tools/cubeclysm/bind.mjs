@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -39,12 +39,29 @@ function queue(path, relative, atlas = true) {
   return file;
 }
 
+/**
+ * What the vehicle parts library is bound to: every CDDA part it draws (`vp_<id>`) and the vehicles
+ * with no body model of their own, which are put together from its parts alone.
+ */
+function libraryIds(prop, props) {
+  const cdda = join(root, 'studio/public/data/cdda');
+  const version = readdirSync(cdda).filter((d) => existsSync(join(cdda, d, 'vehicle-layouts.json'))).sort().at(-1);
+  const read = (name) => JSON.parse(readFileSync(join(cdda, version, name), 'utf8'));
+  const glb = readFileSync(join(sources, prop.path));
+  const nodes = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')).nodes;
+  const drawn = [...new Set(nodes.flatMap((n) => n.extras?.parts ?? []))];
+  const parts = read('catalog.json').vpart.map(({ id }) => id).filter((id) => drawn.some((d) => (d.endsWith('*') ? id.startsWith(d.slice(0, -1)) : d === id)));
+  const bodies = new Set(props.filter((p) => p.group === 'vehicles').flatMap((p) => p.ids ?? []));
+  const bare = Object.entries(read('vehicle-layouts.json')).filter(([id, layout]) => layout.length && !bodies.has(id)).map(([id]) => id);
+  return [prop.id, ...bare, ...parts.map((id) => `vp_${id}`)];
+}
+
 if (!values.characters) {
   const props = propGroups.flatMap((group) => index[group] ?? []);
   for (const prop of props) {
     if (prop.field || !selected(prop.id)) continue;
     const file = queue(prop.path, `${prop.group}/${prop.id}.glb`);
-    const target = prop.groupOf ? { groupOf: prop.groupOf, footprint: prop.footprint } : { id: prop.ids ?? prop.id };
+    const target = prop.id === 'vehicle_parts' ? { id: libraryIds(prop, props), library: true } : prop.groupOf ? { groupOf: prop.groupOf, footprint: prop.footprint } : { id: prop.ids ?? prop.id };
     const metadata = Object.fromEntries(propKeys.filter((key) => prop[key]).map((key) => [key, prop[key]]));
     updates.set(file, {
       ...target, file, preserveOrigin: true, ...metadata, ...own,
@@ -167,12 +184,6 @@ for (const [file, source] of copies) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(source, target);
 }
-if ([...copies.keys()].some((file) => file.startsWith(`${modelDir}/vehicles/`))) {
-  const { VEHICLE_VARIANTS } = await import('./page/vehicle-variants.js');
-  set.vehicleParts = `${modelDir}/vehicles/variants.json`;
-  writeFileSync(join(root, set.vehicleParts), `${JSON.stringify(VEHICLE_VARIANTS, null, 2)}\n`);
-}
-
 const existing = new Set(set.models.map(({ file }) => file));
 const added = [...updates.values()].filter(({ file }) => !existing.has(file));
 const models = set.models.map((entry) => updates.get(entry.file) ?? entry).filter(({ file }) =>

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { hasKit, VehicleKit } from '../../src/mesh/kit';
-import type { LayoutPart } from '../../src/mesh/vehicle';
+import { hasKit, KitLibrary, VehicleKit, type LayoutPart } from '../../src/mesh/kit';
 
 /** A door slot (whole and broken body, glass, a curtain) and a bonnet, as the kit recipe names them. */
 function model(): THREE.Group {
@@ -68,5 +67,37 @@ describe('a vehicle put together from its parts', () => {
     expect(kit.opens(door)).toBe(false);
     kit.update(1);
     expect(door.node.position.z).toBeCloseTo(0);
+  });
+
+  it('takes from the library what the model has no look for', () => {
+    const root = new THREE.Group(), paint = new THREE.MeshStandardMaterial({ name: 'cubeclysm-paint' });
+    const shelf = (slot: string, place: string, parts: string[], swing?: ['y', number]) => {
+      const g = new THREE.Group(), look = new THREE.Group();
+      g.userData = { slot, place, swing };
+      Object.assign(look, { name: slot, userData: { parts, state: 'any' } });
+      look.add(new THREE.Mesh(new THREE.BoxGeometry(), paint));
+      g.add(look);
+      root.add(g);
+    };
+    const info = new THREE.Group();
+    info.userData = { kit: 1, hidden: ['door_lock'] };
+    root.add(info);
+    shelf('turret', 'roof', ['turret*']);
+    shelf('hatch', 'edge', ['hatch', 'door'], ['y', 1]);
+    const library = new KitLibrary(root);
+    expect([library.draws('turret_m60'), library.draws('seat')]).toEqual([true, false]);
+    const kit = new VehicleKit(model(), [...LAYOUT, [1, 0, 'turret_m60'], [0, 0, 'door_lock']], library);
+    // The door is the model's own; the turret stands on the roof over its tile.
+    expect(shown(kit)).toEqual(['body', 'glass', 'engine', 'turret']);
+    const turret = kit.slots.at(-1)!;
+    expect(turret.node.parent!.position.toArray()).toEqual([-0.5, 1.55, -1.5]);
+    kit.replace(turret, null);
+    expect(shown(kit)).toEqual(['body', 'glass', 'engine']);
+    // A vehicle of library parts alone: one tile, so a door on every side.
+    const cart = new VehicleKit(new THREE.Group(), [[0, 0, 'door']], library);
+    expect(cart.slots).toHaveLength(4);
+    cart.setOpen(true);
+    cart.update(1);
+    expect(cart.slots.every((s) => s.node.rotation.y === 1)).toBe(true);
   });
 });

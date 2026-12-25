@@ -2,7 +2,7 @@
 // (tools/cubeclysm/build.mjs) through window.save().
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { bake } from './atlas.js';
 import { loadFaces, manifest, PARTS, seedPart } from './faces.js';
@@ -22,7 +22,7 @@ import { ROOF_ACCESS } from './roof-access.js';
 import { TERRAIN_REDRAW } from './terrain-redraw.js';
 import { ITEM_EXPANSION } from './item-expansion.js';
 import { ITEM_WORKSHOP } from './item-workshop.js';
-import { VEHICLE_KITS } from './vehicle-kit.js';
+import { VEHICLE_KITS } from './vehicle-fleet.js';
 import { applyAxeVisual } from './axe-visuals.js';
 import { ITEM_SUPPLY } from './item-supply.js';
 import { ITEM_MARKET } from './item-market.js';
@@ -61,6 +61,16 @@ window.seedFaces = () => {
 /** The looks' palettes, for the look index (bind.mjs). */
 window.lookPalette = () => ({ hairRef: HAIR_REF, hairColors: HAIR_COLORS, skins: SKINS, eyes: EYES, cloth: WORN_COLORS });
 
+/** A geometry at about half its size: shared vertices, normals in bytes, texture places in 16 bits (KHR_mesh_quantization). */
+function packed(geometry) {
+  const g = new THREE.BufferGeometry(), { position, normal, uv } = geometry.attributes;
+  g.setAttribute('position', position.clone());
+  g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(normal.array, (v) => Math.round(v * 127)), 3, true));
+  g.setAttribute('uv', new THREE.BufferAttribute(Uint16Array.from(uv.array, (v) => Math.round(Math.min(1, Math.max(0, v)) * 65535)), 2, true));
+  if (geometry.index) g.setIndex(geometry.index);
+  return mergeVertices(g, 1e-5);
+}
+
 window.buildAll = async (only = null) => {
   await loadFaces('/faces/');
   const out = [];
@@ -74,7 +84,7 @@ window.buildAll = async (only = null) => {
     const previous = previousVessels.get(recipe.id);
     return { ...recipe, desc: previous?.desc, ...(previous?.ids && { ids: previous.ids }) };
   }));
-  // Vehicles put together from their parts (vehicle-kit.js).
+  // Vehicles put together from their parts (vehicle-fleet.js).
   all.push(...VEHICLE_KITS.map((r) => ({ ...r, group: r.dir })));
   // Worn layers (worn.js): each wearable as it looks on the body, for the wardrobe.
   all.push(...WORN);
@@ -212,6 +222,7 @@ window.buildAll = async (only = null) => {
     const low = [...new Map(lows.sort((p, q) => p[0] - q[0]).map(([y, n]) => [n, y])).entries()].slice(0, 4).map(([n, y]) => `${n} ${y}`);
     let triangles = 0;
     root.traverse((o) => { if (o.isMesh) triangles += o.geometry.attributes.position.count / 3; });
+    if (recipe.kit) root.traverse((o) => { if (o.isMesh) o.geometry = packed(o.geometry); });
     const glb = new Uint8Array(await exporter.parseAsync(root, { binary: true, animations: clips }));
     await window.save(`${recipe.group}/${recipe.id}.glb`, b64(glb));
     // The atlas ×4 (or `atlasScale`), to repaint (the glb keeps the real resolution). Not for the thousands of worn layers.

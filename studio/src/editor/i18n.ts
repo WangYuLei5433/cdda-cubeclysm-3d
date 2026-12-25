@@ -354,7 +354,6 @@ export const DICT: Record<string, [string, string]> = {
     'OBJ-сетка: cataclysm-3d вокселизирует её при загрузке ({n} вокселей на клетку); здесь показана сама сетка',
   ],
   '剖开车顶': ['Lift the roof', 'Снять крышу'],
-  '车内：按 CDDA 的部件布局放了 {n} 个内饰部件（{set}）': ['Inside: {n} cabin parts placed after the CDDA part layout ({set})', 'Салон: размещено {n} деталей салона по раскладке CDDA ({set})'],
 
   // Vehicles put together from their parts
   '按 CDDA 部件拼装：{n} 个安装位置，每个零件都能单独损坏、拆下或更换': ['Put together from CDDA parts: {n} mounts; every part breaks, comes off or is replaced by itself', 'Собрано из частей CDDA: мест — {n}; каждую часть можно сломать, снять или заменить'],

@@ -4,8 +4,7 @@
 import * as THREE from 'three';
 
 import { buildMesh, fileUrl, type BuiltMesh, type LoadedMeshSet, type MeshItem, type Placement } from '../mesh/library';
-import { hasKit, VehicleKit } from '../mesh/kit';
-import { assembleInterior, type LayoutPart, type VehicleInterior, type VehicleParts } from '../mesh/vehicle';
+import { hasKit, VehicleKit, type KitLibrary, type LayoutPart } from '../mesh/kit';
 import { isMeshFile, MESH_ROLES, missingClips, sizeFields, type MeshEntry } from '../mesh/meshset';
 import { colorOf, terrainKind } from '../render/classify';
 import { WORLD } from '../render/world-scale';
@@ -144,25 +143,16 @@ export async function buildMeshSubject(item: MeshItem, match?: MeshMatch, tint?:
   return animate({ object: built.object, source: `${item.set.id}/${item.file}`, notes, variants: files }, built, entry.animations);
 }
 
-/** A mesh set with vehicle cabin parts, and its placement rules. */
-export interface Assembler {
-  set: LoadedMeshSet;
-  vp: VehicleParts;
-}
-
-/** A kit model as the vehicle's CDDA blueprint puts it together. */
-export function assembleKit(subject: Subject, layout: LayoutPart[]): Subject {
-  if (!hasKit(subject.object)) return subject;
-  const kit = new VehicleKit(subject.object, layout);
-  return { ...subject, kit, notes: [...subject.notes, t('按 CDDA 部件拼装：{n} 个安装位置，每个零件都能单独损坏、拆下或更换', { n: new Set(kit.slots.map((s) => s.mount)).size })], update: (dt) => kit.update(dt) };
-}
-
-/** Put a vehicle's cabin parts (seats, controls, dashboard…) inside a whole-vehicle model. */
-export async function addInterior(subject: Subject, a: Assembler, layout: LayoutPart[], interior: VehicleInterior): Promise<Subject> {
-  const { object, placed } = await assembleInterior(a.set, a.vp, layout, interior);
-  if (!placed) return subject;
-  subject.object.add(object);
-  return { ...subject, notes: [...subject.notes, t('车内：按 CDDA 的部件布局放了 {n} 个内饰部件（{set}）', { n: placed, set: a.set.set.name })] };
+/**
+ * A vehicle as its CDDA blueprint puts it together: its kit model with the library's parts, or
+ * library parts alone (`subject` without a kit: only what was said of the file is kept).
+ */
+export function assembleKit(subject: Subject, layout: LayoutPart[], library: KitLibrary | null, type = ''): Subject {
+  const own = hasKit(subject.object);
+  if (!own && !library) return subject;
+  const object = own ? subject.object : new THREE.Group();
+  const kit = new VehicleKit(object, layout, library, type);
+  return { ...subject, object, kit, notes: [...subject.notes, t('按 CDDA 部件拼装：{n} 个安装位置，每个零件都能单独损坏、拆下或更换', { n: kit.mounted.size })], update: (dt) => kit.update(dt) };
 }
 
 /**

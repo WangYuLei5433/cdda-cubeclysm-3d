@@ -16,8 +16,6 @@ import { EXOTIC_FURNITURE } from './furniture-exotic.js';
 import { VITRIFIED_FURNITURE } from './furniture-vitrified.js';
 import { FURNITURE_REDRAW } from './furniture-redraw.js';
 import { TERRAIN_REDRAW } from './terrain-redraw.js';
-import { VEHICLES } from './vehicles.js';
-import { ROAD_VEHICLES } from './road-vehicles.js';
 import { ITEMS } from './items.js';
 import { ITEMS2 } from './items2.js';
 import { ITEMS3 } from './items3.js';
@@ -1039,4 +1037,4 @@ const openings = (list) => list.map((e) => ({ ...e, opening: OPENING[e.id] ?? DO
 /** Ids drawn anew in furniture-redraw.js and terrain-redraw.js: an older recipe of the same id is not built. */
 const REDRAWN = new Set([...FURNITURE_REDRAW, ...TERRAIN_REDRAW].map((e) => e.id));
 
-export const TERRAIN = [...tag(GROUND, 'floor'), ...tag(ROOFS, 'roof'), ...tag(WALLS, 'wall'), ...DOORS, ...openings(WINDOWS), ...FENCES, ...TREES, ...FLOWERS, ...LOW_FURN, ...FURNITURE, ...FURNITURE_BATCH, ...WORLD_FURNITURE, ...MEDICAL_FURNITURE, ...WORKSHOP_FURNITURE, ...EXOTIC_FURNITURE, ...VITRIFIED_FURNITURE, ...VEHICLES, ...ROAD_VEHICLES, ...ITEMS, ...ITEMS2, ...STAIRS, ...SPIRAL_STAIRS, ...RAMPS, ...ITEMS3, ...ITEMS4, ...INVENTORY_PROPS, ...SHELTER_PROPS, ...CARRY_PROPS, ...COMMON_LOOT].filter((e) => !REDRAWN.has(e.id)).concat(FURNITURE_REDRAW, TERRAIN_REDRAW).map((e) => ({ ppm: 64, ...e }));
+export const TERRAIN = [...tag(GROUND, 'floor'), ...tag(ROOFS, 'roof'), ...tag(WALLS, 'wall'), ...DOORS, ...openings(WINDOWS), ...FENCES, ...TREES, ...FLOWERS, ...LOW_FURN, ...FURNITURE, ...FURNITURE_BATCH, ...WORLD_FURNITURE, ...MEDICAL_FURNITURE, ...WORKSHOP_FURNITURE, ...EXOTIC_FURNITURE, ...VITRIFIED_FURNITURE, ...ITEMS, ...ITEMS2, ...STAIRS, ...SPIRAL_STAIRS, ...RAMPS, ...ITEMS3, ...ITEMS4, ...INVENTORY_PROPS, ...SHELTER_PROPS, ...CARRY_PROPS, ...COMMON_LOOT].filter((e) => !REDRAWN.has(e.id)).concat(FURNITURE_REDRAW, TERRAIN_REDRAW).map((e) => ({ ppm: 64, ...e }));

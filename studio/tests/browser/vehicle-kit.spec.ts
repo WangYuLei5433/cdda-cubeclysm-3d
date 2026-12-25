@@ -47,11 +47,11 @@ test('a sedan is taken apart in the panel', async ({ page, browserLog }) => {
   await page.waitForTimeout(200);
   await page.screenshot({ path: 'build/kit-part.png' });
 
-  // In the close-up too; another vehicle has no panel.
+  // In the close-up too; a chair has no panel.
   await page.locator('[data-inspect]').click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'build/kit-close.png' });
-  await page.evaluate("window.__editor.select('vehicle', 'car_fbi')");
+  await page.evaluate("window.__editor.select('furn', 'f_chair')");
   await expect(panel).toBeHidden();
   expect(browserLog.errors).toEqual([]);
 });
