@@ -15,6 +15,7 @@ import { FAUNA } from './fauna.js';
 import { MONSTERS_HUMAN } from './monsters-human.js';
 import { MONSTERS_FAUNA } from './monsters-fauna.js';
 import { MONSTERS_STRANGE } from './monsters-strange.js';
+import { DORMANT } from './dormant.js';
 import { Prop } from './props.js';
 import { TERRAIN } from './terrain.js';
 import { FIELDS } from './fields.js';
@@ -84,7 +85,7 @@ function packed(geometry) {
 window.buildAll = async (only = null) => {
   await loadFaces('/faces/');
   const out = [];
-  let all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.filter((r) => !TERRAIN_REDRAW.some((e) => e.id === r.id)).map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA, ...MONSTERS_HUMAN, ...MONSTERS_FAUNA, ...MONSTERS_STRANGE].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
+  let all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.filter((r) => !TERRAIN_REDRAW.some((e) => e.id === r.id)).map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA, ...MONSTERS_HUMAN, ...MONSTERS_FAUNA, ...MONSTERS_STRANGE, ...DORMANT].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
   // One sample per hair style: a plain zombie wearing it, to browse the styles in the studio.
   all.push(...ITEM_EXPANSION, ...ITEM_WORKSHOP.map(applyAxeVisual), ...ITEM_SUPPLY, ...ITEM_MARKET, ...ITEM_DETAIL, ...CLOTHING, ...READING_COLLECTION, ...WEAPONS.map(applyAxeVisual), ...CATALOG_TOOLS.map(applyAxeVisual), ...ROBOT_ITEMS, ...MISC_ITEMS, ...FOOD_ITEMS, ...GUNS, ...MAGAZINES, ...AMMUNITION);
   // One source of geometry for gas containers across ammunition, tools and equipment.
