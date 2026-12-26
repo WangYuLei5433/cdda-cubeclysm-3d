@@ -11,11 +11,13 @@ import { WINDOWS } from './terrain-windows.js';
 const make = (id, build, more = {}) => { const { en, desc } = TERRAIN_DATA[more.groupOf ?? id]; return { id, names: { en }, desc, source: 'tools/cubeclysm/page/terrain-redraw.js', build, ...more }; };
 /** Pictures engines take off the model: their atlas is saved as it is, not enlarged. */
 const surfaces = (map, surface) => Object.entries(map).map(([id, build]) => make(id, build, { surface, atlasScale: 1 }));
+/** t_wall_p is purple and t_wall_P pink: one file on disks that ignore case, so pink is stored as t_wall_pink. */
+const pinkApart = (e) => (e.id === 't_wall_P' ? { ...e, id: 't_wall_pink', ids: ['t_wall_P'] } : e);
 
 /** Whole models, engines place them as they are: [build, extra keys]. */
 const models = (map, more = {}) => Object.entries(map).map(([id, [build, own]]) => make(id, build, { ppm: 192, preciseBounds: true, batchByMaterial: true, ...more, ...own }));
 
 export const TERRAIN_REDRAW = [
-  ...surfaces(WALL_SURFACES, 'wall'), ...surfaces(FLOORS, 'floor').map((e) => (e.id === 't_gutter' ? { ...e, faceOut: true } : e)), ...surfaces(ROOFS, 'roof'),
+  ...surfaces(WALL_SURFACES, 'wall').map(pinkApart), ...surfaces(FLOORS, 'floor').map((e) => (e.id === 't_gutter' ? { ...e, faceOut: true } : e)), ...surfaces(ROOFS, 'roof'),
   ...models(WALL_MODELS, { surface: 'wall' }), ...models(FENCES), ...models(WINDOWS), ...models(DOORS), ...models(GATES), ...models(ROOF_PARTS), ...models(STAIRS, { ppm: 128 }), ...models(STAIR_GROUPS, { ppm: 112 }),
 ];

@@ -47,6 +47,13 @@ import { AMMUNITION } from './ammunition.js';
 import { GAS_VESSELS } from './gas-vessels.js';
 import { repaintClassicReading } from './classic-reading.js';
 
+// The coverage-gap lanes (docs/gap-fill.zh.md) are worked on side by side: one that does not load
+// must not stop the others from building.
+const GAPS = [];
+for (const [lane, key] of [['armor', 'GAP_ARMOR'], ['items', 'GAP_ITEMS'], ['terrain', 'GAP_TERRAIN']]) {
+  try { GAPS.push(...(await import(`./gap-${lane}.js`))[key]); } catch (e) { console.error(`gap-${lane}.js: ${e.message}`); }
+}
+
 const exporter = new GLTFExporter();
 const b64 = (bytes) => {
   let s = '';
@@ -93,6 +100,7 @@ window.buildAll = async (only = null) => {
   all.push(...WORN);
   // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
   all.push(...LOOKS);
+  all.push(...GAPS.map((r) => ({ ...r, group: r.group ?? r.dir ?? 'items' })));
   const HAIR_NAMES = {
     bald: ['光头', 'bald', 'лысый'], buzz: ['寸头', 'buzz cut', 'ёжик'], short: ['短发', 'short', 'короткие'], messy: ['乱发', 'messy', 'растрёпанные'], spiky: ['刺头', 'spiky', 'торчком'],
     long: ['长发', 'long', 'длинные'], ponytail: ['马尾', 'ponytail', 'хвост'], bob: ['波波头', 'bob', 'каре'], mohawk: ['莫西干', 'mohawk', 'ирокез'], afro: ['爆炸头', 'afro', 'афро'],

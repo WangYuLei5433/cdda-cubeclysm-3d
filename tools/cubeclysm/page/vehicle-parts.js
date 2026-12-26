@@ -1,6 +1,7 @@
 // The parts library: every CDDA vehicle part a body does not draw itself, on the shelves a program
 // takes them from (docs/vehicle-kits.zh.md). A vehicle without a body of its own is built from
 // these alone. Drawn round the middle of a tile, front −Z, the floor at .27.
+import { applianceParts } from './parts-appliances.js';
 import { bodyParts } from './parts-body.js';
 import { cabinParts } from './parts-cabin.js';
 import { cargoParts } from './parts-cargo.js';
@@ -26,7 +27,7 @@ export const VEHICLE_PARTS = [{
     const kit = penKit(p, { hidden: HIDDEN });
     // Big machines of many small pieces: a broken one looks the same, or the library grows too large.
     const shelf = (...a) => { const look = kit.shelf(...a); return (name, parts, draw, o = {}) => look(name, parts, draw, ONE_LOOK.has(name) && !o.states ? { ...o, ...ANY } : o); };
-    for (const draw of [bodyParts, wheelParts, cabinParts, powerParts, cargoParts, roofParts, toolParts]) draw(shelf);
+    for (const draw of [bodyParts, wheelParts, cabinParts, powerParts, cargoParts, roofParts, toolParts, applianceParts]) draw(shelf);
     shellParts(kit.core);
     share(p);
   },

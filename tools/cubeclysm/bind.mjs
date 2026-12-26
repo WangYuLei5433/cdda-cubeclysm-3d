@@ -51,7 +51,9 @@ function libraryIds(prop, props) {
   const nodes = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')).nodes;
   const drawn = [...new Set(nodes.flatMap((n) => n.extras?.parts ?? []))];
   const parts = read('catalog.json').vpart.map(({ id }) => id).filter((id) => drawn.some((d) => (d.endsWith('*') ? id.startsWith(d.slice(0, -1)) : d === id)));
-  const bodies = new Set(props.filter((p) => p.group === 'vehicles').flatMap((p) => p.ids ?? []));
+  // Bodies built here, and those already bound (sources/ is not in git: a fresh checkout has none built).
+  const boundBodies = set.models.filter((m) => !m.library && m.file?.startsWith(`${modelDir}/vehicles/`)).flatMap((m) => m.id ?? []);
+  const bodies = new Set([...boundBodies, ...props.filter((p) => p.group === 'vehicles').flatMap((p) => p.ids ?? [])]);
   const bare = Object.entries(read('vehicle-layouts.json')).filter(([id, layout]) => layout.length && !bodies.has(id)).map(([id]) => id);
   return [prop.id, ...bare, ...parts.map((id) => `vp_${id}`)];
 }
