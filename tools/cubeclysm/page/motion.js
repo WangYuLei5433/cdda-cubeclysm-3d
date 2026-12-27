@@ -29,11 +29,53 @@ const ALL = ['body', 'head', ...ARMS, 'thigh.L', 'thigh.R', 'shin.L', 'shin.R'];
 const inward = (L, a) => (L === 'L' ? a : -a);
 
 /**
+ * Standing at ease (Stand): the weight on the right leg for the first half, on the left for the
+ * second, going over in about two seconds at 0 and ½. +1: on the right, −1: on the left.
+ */
+const STAND = 23, BREATHS = 5;
+const weight = (p) => {
+  const t = ((((p % 1) + 1) % 1) * 2) % 1, off = Math.min(t, 1 - t) * (STAND / 2), k = Math.min(1, off / 1.05);
+  const s = k * (1.5 - 0.5 * k * k), first = (((p % 1) + 1) % 1) < 0.5;
+  return first ? s : -s;
+};
+/** `k`: how far the weight goes over (1: all of it on one leg; little: on both, feet apart). */
+function stand(p, k = 1) {
+  // The hips go first, the shoulders and the head after them.
+  const s = weight(p) * k, late = weight(p - 0.35 / STAND) * k, last = weight(p - 0.6 / STAND) * k;
+  // In quicker than out; the arms follow the chest a little later.
+  const breath = (o) => { const a = TAU * p * BREATHS - o; return Math.sin(a + 0.35 * Math.sin(a)); };
+  const b = breath(0), arm = breath(0.7), hand = breath(1.2);
+  const roll = 0.1 * s, slope = -0.165 * late;
+  // An arm hangs plumb whatever the trunk and the shoulders do, clear of the hip that stands out.
+  const out = (S) => -(roll + slope) + S * (0.03 + 0.085 * Math.max(0, S * s) + 0.03 * arm);
+  const pose = {
+    body: [0.006 + 0.021 * b, 0.1 * s, roll],
+    head: [-0.022 - 0.024 * b, -0.08 * last, -0.75 * roll - 0.045 * last],
+    shoulders: [0, -0.13 * late, slope],
+  };
+  for (const [L, S] of [['L', -1], ['R', 1]]) {
+    // Over the standing leg the arm hangs, a little back; the other is bent before the hip.
+    const f = (1 - S * late) / 2;
+    pose[`upper_arm.${L}`] = [-0.07 + 0.2 * f + 0.034 * arm, S * (0.1 + 0.16 * f), out(S)];
+    pose[`forearm.${L}`] = [0.13 + 0.48 * f + 0.05 * hand, 0, 0];
+    pose[`hand.${L}`] = [0.05, S * 0.3, -S * 0.04];
+    // The leg that is free: its knee bent, the foot out and ahead. Engines set both feet down
+    // where they stay (Vox: idle.ts); this is the standard body's.
+    const knee = 0.04 + 0.42 * Math.max(0, -S * s), side = S * (0.07 + 0.06 * (1 - k)) - (0.055 * s) / 0.81 - roll * 0.4;
+    pose[`thigh.${L}`] = [knee * 0.6 + (L === 'L' ? 0.03 : -0.03), -S * 0.3, side];
+    pose[`shin.${L}`] = [-knee, 0, 0];
+  }
+  // The hips over the standing leg.
+  return { pose, at: [0.04 * s + 0.885 * roll, 0] };
+}
+
+/**
  * The clips. `pose(p)` returns joint → [x, y, z]; joints it leaves out stay at rest (0).
- * `stride`: metres per cycle (locomotion). `frames`: samples per cycle.
+ * `stride`: metres per cycle (locomotion). `frames`: samples per cycle. `at(p)`: where the body
+ * is (x, z), for one that moves over its feet.
  */
 export const MOTIONS = {
-  // Standing: a slow breath, arms hanging a little off the body.
+  // Standing upright: a slow breath, arms hanging a little off the body.
   Idle: {
     duration: 3, frames: 12, joints: ALL,
     pose: (p) => ({
@@ -43,6 +85,11 @@ export const MOTIONS = {
       'forearm.L': [0.1, 0, 0], 'forearm.R': [0.1, 0, 0],
     }),
   },
+  // Standing at ease, for people (Idle stays the monsters', whose own poses are turned by it):
+  // the weight on one leg, then the other; breathing. `breaths` in a cycle.
+  Stand: { duration: STAND, frames: 184, joints: ALL, breaths: BREATHS, pose: (p) => stand(p).pose, at: (p) => stand(p).at },
+  // The same with the weight on both feet, set apart: in step with Stand, to go over into it.
+  StandEven: { duration: STAND, frames: 184, joints: ALL, breaths: BREATHS, pose: (p) => stand(p, 0.22).pose, at: (p) => stand(p, 0.22).at },
   // Walking: thighs swing ±24°, the knee bends through the forward swing, the arms swing
   // opposite to the legs, a slight lean and shoulder twist.
   Walk: {
@@ -161,6 +208,7 @@ export function motionClips(root, blocks) {
     for (let f = 0; f <= frames; f++) {
       const p = f / frames;
       apply(m.pose(p), m.center);
+      if (m.at) { const [x, z] = m.at(p); body.position.x += x; body.position.z += z; }
       times.push(p * duration);
       for (const j of m.joints) values[j].push(...joints[j].quaternion.toArray());
       height.push(...body.position.toArray());
@@ -169,7 +217,7 @@ export function motionClips(root, blocks) {
     const tracks = m.joints.map((j) => new THREE.QuaternionKeyframeTrack(`${joints[j].uuid}.quaternion`, times, values[j]));
     if (!m.hold) tracks.push(new THREE.VectorKeyframeTrack(`${body.uuid}.position`, times, height));
     clips.push(new THREE.AnimationClip(name, duration, tracks));
-    info[name] = { kind: m.hold ? 'hold' : 'locomotion', duration, ...(m.stride ? { stride: m.stride } : {}), joints: m.joints };
+    info[name] = { kind: m.hold ? 'hold' : 'locomotion', duration, ...(m.stride ? { stride: m.stride } : {}), ...(m.breaths ? { breaths: m.breaths } : {}), joints: m.joints };
   }
   apply({});
   root.userData.motion = { version: 1, clips: info };

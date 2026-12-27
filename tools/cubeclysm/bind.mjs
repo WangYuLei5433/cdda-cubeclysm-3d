@@ -119,7 +119,7 @@ if (values.characters || only) {
     const file = queue(motion.path, `animations/${MOTION_ID}.glb`, false);
     set.humanoidMotion = file;
     updates.set(file, {
-      file, ...(motion.names && { names: motion.names }), animations: { idle: 'Idle', walk: 'Walk' },
+      file, ...(motion.names && { names: motion.names }), animations: { idle: 'Stand', walk: 'Walk' },
       ...own, style: 'cubeclysm', source: 'tools/cubeclysm/page/motion.js',
     });
   }
