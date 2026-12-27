@@ -55,6 +55,12 @@ for (const [lane, key] of [['armor', 'GAP_ARMOR'], ['items', 'GAP_ITEMS'], ['ter
   try { GAPS.push(...(await import(`./gap-${lane}.js`))[key]); } catch (e) { console.error(`gap-${lane}.js: ${e.message}`); }
 }
 
+// Redrawn items (docs/item-redo.zh.md): each takes the place of the older recipe with the same id.
+const REDO = new Map();
+for (const lane of ['food', 'wear', 'tools', 'goods', 'parts']) {
+  try { for (const r of (await import(`./redo-${lane}.js`)).REDO) REDO.set(r.id, r); } catch (e) { console.error(`redo-${lane}.js: ${e.message}`); }
+}
+
 const exporter = new GLTFExporter();
 const b64 = (bytes) => {
   let s = '';
@@ -103,6 +109,10 @@ const buildAll = async (only = null, parts = null) => {
   // Looks (look.js): bare bodies per skin tone and eye colour, hair, facial hair, build.
   all.push(...LOOKS);
   all.push(...GAPS.map((r) => ({ ...r, group: r.group ?? r.dir ?? 'items' })));
+  all = all.map((r) => {
+    const redrawn = r.group === 'items' && REDO.get(r.id);
+    return redrawn ? { ...redrawn, desc: r.desc, ...(r.ids && { ids: r.ids }) } : r;
+  });
   const HAIR_NAMES = {
     bald: ['光头', 'bald', 'лысый'], buzz: ['寸头', 'buzz cut', 'ёжик'], short: ['短发', 'short', 'короткие'], messy: ['乱发', 'messy', 'растрёпанные'], spiky: ['刺头', 'spiky', 'торчком'],
     long: ['长发', 'long', 'длинные'], ponytail: ['马尾', 'ponytail', 'хвост'], bob: ['波波头', 'bob', 'каре'], mohawk: ['莫西干', 'mohawk', 'ирокез'], afro: ['爆炸头', 'afro', 'афро'],

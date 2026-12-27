@@ -100,9 +100,9 @@ export const pix = (base, rows, key, opts = {}) => [(c, x, y, w, h) => {
 }, opts];
 
 /** Recipes from { id: [longest side in mm (0: the catalog's), draw(k, id)] }. */
-export const recipes = (table, file) => Object.entries(table).map(([id, [mm, draw, res = 96]]) => {
-  const n = NAMES[id];
-  if (!n) throw new Error(`${file}: ${id} is not in gap-items-names.js`);
+export const recipes = (table, file, names = NAMES) => Object.entries(table).map(([id, [mm, draw, res = 96]]) => {
+  const n = names[id];
+  if (!n) throw new Error(`${file}: ${id} has no official name`);
   const L = mm || n[4] || Math.cbrt(n[3]) * 14;
   return {
     id, group: 'items', source: `tools/cubeclysm/page/${file}`, names: { en: n[0], zh_CN: n[1] }, preciseBounds: true, centerItem: true, longestSide: L / 1000,

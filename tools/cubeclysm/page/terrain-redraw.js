@@ -18,6 +18,6 @@ const pinkApart = (e) => (e.id === 't_wall_P' ? { ...e, id: 't_wall_pink', ids: 
 const models = (map, more = {}) => Object.entries(map).map(([id, [build, own]]) => make(id, build, { ppm: 192, preciseBounds: true, batchByMaterial: true, ...more, ...own }));
 
 export const TERRAIN_REDRAW = [
-  ...surfaces(WALL_SURFACES, 'wall').map(pinkApart), ...surfaces(FLOORS, 'floor').map((e) => (e.id === 't_gutter' ? { ...e, faceOut: true } : e)), ...surfaces(ROOFS, 'roof'),
+  ...surfaces(WALL_SURFACES, 'wall').map(pinkApart), ...surfaces(FLOORS, 'floor'), ...surfaces(ROOFS, 'roof'),
   ...models(WALL_MODELS, { surface: 'wall' }), ...models(FENCES), ...models(WINDOWS), ...models(DOORS), ...models(GATES), ...models(ROOF_PARTS), ...models(STAIRS, { ppm: 128 }), ...models(STAIR_GROUPS, { ppm: 112 }),
 ];
