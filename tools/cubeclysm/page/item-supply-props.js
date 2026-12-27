@@ -321,9 +321,10 @@ function toy(p,d){
       cyl(p,'grip','z',[x,.072,.125],.047,.288,10,dark);
     }
   } else if(id==='cane'||id==='wizard_cane'||id==='hockey_stick'){
-    tube(p,'tapered shaft',V(0,.04,-.401),V(0,.047,.423),.029,.025,10,wood);
-    if(id==='hockey_stick') cutShape(p,'curved hockey blade',[[ -.033,.339],[.061,.401],[.24,.415],[.301,.36],[.244,.322],[.033,.31]],.033,wood,.021);
-    else path(p,'metal headpiece',[[0,.041,-.364],[.01,.055,-.449],[.098,.054,-.477],[.174,.052,-.427],[.159,.05,-.345]],.036,steel);
+    const slim=id==='hockey_stick'?.0135:.019;
+    tube(p,'tapered shaft',V(0,.04,-.401),V(0,.047,.423),slim,slim*.86,10,wood);
+    if(id==='hockey_stick') cutShape(p,'curved hockey blade',[[ -.033,.339],[.061,.401],[.24,.415],[.301,.36],[.244,.322],[.033,.31]],.020,wood,.034);
+    else path(p,'metal headpiece',[[0,.041,-.364],[.01,.055,-.449],[.098,.054,-.477],[.174,.052,-.427],[.159,.05,-.345]],.024,steel);
     if(id==='wizard_cane') blob(p,'white light orb',[.085,.077,.085],[.132,.067,-.417],plasticP(0xdcded2),{},4,11);
   } else if(id==='magic_8_ball'||id==='beach_volleyball'){
     const magic=id==='magic_8_ball';

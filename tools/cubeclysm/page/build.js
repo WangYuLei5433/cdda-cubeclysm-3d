@@ -225,6 +225,9 @@ const buildAll = async (only = null, parts = null) => {
           throw new Error(`invalid item dimensions for ${recipe.id}`);
         }
         scale.copy(dimensions).divide(physicalSize);
+      } else if (recipe.slim) {
+        // Long things are no thicker for being long: `slim` narrows both sides across the longest.
+        for (const axis of ['x', 'y', 'z']) if (physicalSize[axis] < longest) scale[axis] *= recipe.slim;
       }
       root.scale.multiply(scale);
       if (recipe.centerItem) {

@@ -67,6 +67,14 @@ function scaleFor(id,form,ml,mm){
   return Math.cbrt((ml||95)/1e6)*(proportions[form]??1.76);
 }
 
+// Pole weapons are drawn one unit long: a two-metre one keeps a haft that a hand closes round (about 43 mm).
+const poles=/spear|(^|_)pike|javelin|glaive|halberd|goedendag|poleaxe|qiang|pointy_stick|^ji$|scythe_war|lajatang|staff_pipe/;
+const heavy={club_wooden_large:.68,club_wooden_large_bolted:.68,club_wooden_large_nails:.68,mace_pipe_large:.72};
+function slimFor(id,form,metres){
+  if(form!=='melee') return undefined;
+  return heavy[id]??(poles.test(id)&&id!=='goedendag_bat'&&metres>1.02?1.02/metres:undefined);
+}
+
 export const MISC_ITEMS=MISC_DATA.map(([id,form,en,zh,ml,mm,color,materials,desc])=>{
   const furnishing=form.startsWith('world:');
   const build=furnishing?world.get(form.slice(6)):builders[form];
@@ -77,7 +85,7 @@ export const MISC_ITEMS=MISC_DATA.map(([id,form,en,zh,ml,mm,color,materials,desc
     id, group:'items', preciseBounds:true, centerItem:true,
     source:'tools/cubeclysm/page/misc-items.js',
     names:{en,...(zh&&{zh_CN:zh})},desc,longestSide:scaleFor(id,form,ml,mm),
-    itemDimensions:applianceDimensions[id],
+    itemDimensions:applianceDimensions[id],slim:slimFor(id,form,scaleFor(id,form,ml,mm)),
     ppm:furnishing?62:form==='board'?138:ml<1000?95:64,
     build: prop=>build(prop,d),
   };

@@ -166,9 +166,16 @@ function melee(p,d) {
     const board=id==='nailboard';
     const plank=board||id.startsWith('club_wooden');
     const bat=/bat|kanabo/.test(id);
-    const fat=hammer||axe||mace?.030:bat?.064:.041;
+    const fat=hammer||axe||mace?.030:.041;
     const handle=id==='tonfa'?plasticP(0x393f44):haft;
-    taper(p,'handle',[-.48,y,0],[axe?.436:.32,y,0],.032,fat,handle);
+    if(bat){
+      // Turned like the real thing: a knob, a slim grip and a barrel twice as thick, rounded off.
+      cyl(p,'grip knob','x',[-.474,y,0],.027,.018,12,handle);
+      taper(p,'grip handle',[-.468,y,0],[-.09,y,0],.0155,.0185,handle);
+      taper(p,'swelling barrel',[-.095,y,0],[.17,y,0],.0185,.036,handle);
+      taper(p,'heavy barrel',[.165,y,0],[.462,y,0],.036,.039,handle);
+      taper(p,'rounded barrel end',[.460,y,0],[.478,y,0],.039,.026,handle);
+    }else taper(p,'handle',[-.48,y,0],[axe?.436:.32,y,0],.032,fat,handle);
     if(axe){
       taper(p,'paired metal shaft',[-.451,y,.038],[.401,y,.037],.021,.019,iron);
       for(const x of [-.37,-.08,.22])bevel(p,'paired-shaft coupling',[x-.026,.027,-.037,x+.027,.09,.062],.008,iron);
@@ -191,19 +198,34 @@ function melee(p,d) {
       cutShape(p,'whittled plank',[[-.47,-.033],[-.252,-.041],[-.138,-.079],[.475,-.083],[.458,.079],[-.127,.083],[-.244,.037],[-.470,.033]],.069,wood,.026);
     }else if(id.includes('tonfa')){
       taper(p,'offset side handle',[-.17,y,0],[-.17,y,.183],.039,.033,handle);
-    }else if(bat){
-      taper(p,'heavy upper end',[.021,y,0],[.474,y,0],.052,.082,haft);
     }
-    if(id.includes('goedendag')){
+    if(id==='goedendag_bat'){
+      cyl(p,'dark end cap','x',[.468,y,0],.043,.034,10,iron);
+      taper(p,'terminal spike',[.48,y,0],[.640,y,0],.014,.002,steel);
+    }else if(id.includes('goedendag')){
       taper(p,'terminal shaft',[.281,y,0],[.394,y,0],.048,.059,wood);
       cyl(p,'dark end cap','x',[.399,y,0],.069,.062,10,iron);
       taper(p,'terminal spike silhouette',[.418,y,0],[.533,y,0],.034,.003,steel);
     }
-    if(!axe&&/nail|spiked|studded|bolted|bolt|bwire/.test(id)){
+    if(id==='bwirebat'){
+      // Barbed wire wound round the barrel.
+      const at=(a,r)=>[.12+a/(Math.PI*2)*.058,y+Math.cos(a)*r,Math.sin(a)*r], turns=Math.PI*2*5.5, wire=[];
+      for(let i=0;i<=44;i++) wire.push(at(turns*i/44,.041));
+      path(p,'wound wire',wire,.0032,steel);
+      for(let i=1;i<20;i++){
+        const a=turns*i/20, [x,,]=at(a,0);
+        for(const s of [-1,1]) taper(p,'barb',at(a,.041),[x+s*.012,...at(a+s*.18,.062).slice(1)],.0028,.001,steel);
+      }
+    }else if(bat&&/nail|spiked|studded|bolt/.test(id)){
+      const nails=/nail|spiked/.test(id);
+      for(let i=0;i<20;i++){
+        const a=i*2.4, x=.10+i*.0175, r=.031+Math.min(1,(x-.10)/.08)*.004, c=Math.cos(a), s=Math.sin(a), out=r+(nails?.037:.017);
+        taper(p,'stud or barb',[x,y+c*r*.8,s*r*.8],[x,y+c*out,s*out],nails?.004:.008,nails?.0015:.008,steel);
+      }
+    }else if(!axe&&/nail|spiked|studded|bolted|bolt|bwire/.test(id)){
       for(let i=0;i<9;i++){
         const x=.07+.043*i, z=i%2?.046:-.046;
-        if(id==='bwirebat') path(p,'loop on bat',[[x,.128,-.056],[x+.02,.150,0],[x,.121,.063]],.007,iron);
-        else taper(p,'stud or barb',[x,.089,z],[x+.008,/nail|spiked/.test(id)?.164:.132,z*1.32],.009,.004,steel);
+        taper(p,'stud or barb',[x,.089,z],[x+.008,/nail|spiked/.test(id)?.164:.132,z*1.32],.009,.004,steel);
       }
     }
     return;
@@ -213,6 +235,14 @@ function melee(p,d) {
     return;
   }
   if(pike){
+    if(/wood|pointy_stick|^javelin$|shaft_sharpened/.test(id)&&!/glaive|halberd|fletched/.test(id)){
+      // The pole is its own point: whittled, or charred hard in a fire.
+      const charred=/^spear_wood$|^javelin$/.test(id), long=id==='pointy_stick'?.13:.085;
+      taper(p,'long haft',[-.49,y,0],[.49-long,y,0],.0195,.0205,wood);
+      taper(p,'whittled point',[.489-long,y,0],[.492,y,0],.0205,.0015,charred?woodP(0x4a3a2c):woodP(0xc7a67a));
+      if(charred)taper(p,'scorched pole end',[.455-long,y,0],[.490-long,y,0],.0212,.0212,woodP(0x6b4e35));
+      return;
+    }
     taper(p,'long haft',[-.485,y,0],[.364,y,0],.020,.021,haft);
     if(/_pipe|spear_rebar/.test(id)){
       for(const x of [-.27,-.05,.18,.35]) cyl(p,'visible joined collar','x',[x,y,0],.025,.042,8,iron);
@@ -238,7 +268,7 @@ function melee(p,d) {
       return;
     }
     const thin=/pointy|rebar|pipe|shaft|qiang|goedendag|^javelin$/.test(id);
-    const width=thin?.025:/glaive|ixwa/.test(id)?.079:.055;
+    const width=thin?.025:/glaive|ixwa/.test(id)?.079:.040;
     bladed(p,d,thin?.327:.254,width,thin?'needle':id.includes('glaive')?'saber':'leaf');
     if(id.includes('fletched')) for(const z of [-.05,.05]){
       cutShape(p,'rear fletching',[[-.42,0],[-.345,z],[-.25,z*.85],[-.286,0]],.015,clothP(0x8b735f),.060);

@@ -688,15 +688,27 @@ function toy(p,d) {
     cyl(p,'ball seat','y',[0,.729,0],.081,.085,10,wood,{},.125);
     return;
   }
+  if(id==='bat'||id==='bat_metal'||id==='bat_nerf'){
+    // Turned like the real thing: a knob, a slim grip, a barrel twice as thick (the foam one fatter), rounded off.
+    const foam=id==='bat_nerf', q=foam?1.9:1, skin=id==='bat_metal'?steel:foam?plasticP(0x5c7997):wood, y=.04*q;
+    const part=(name,a,b,r,s,paint=skin)=>tube(p,name,V(0,y,a),V(0,y,b),r,s,12,paint);
+    cyl(p,'grip knob','z',[0,y,.474],.028,.018,12,id==='bat'?wood:rubber);
+    part('grip handle',.467,.19,.0175,.0165,id==='bat'?wood:rubber);
+    part('slim neck',.192,.06,.016,.0195*(foam?1.3:1));
+    part('swelling barrel',.063,-.19,.0195*(foam?1.3:1),.0375*q);
+    part('heavy barrel',-.187,-.458,.0375*q,.0395*q);
+    part('rounded barrel end',-.456,-.476,.0395*q,.027*q);
+    return;
+  }
   const club=id==='golf_club', cue=id==='pool_cue';
-  const handle=id==='bat_metal'||club?steel:id==='bat_nerf'?plasticP(0x5c7997):wood;
-  tube(p,'tapered handle',V(0,.083,.442),V(0,.167,club?.31:-.423),.044,club||cue?.021:.109,12,handle);
+  if(cue) tube(p,'tapered handle',V(0,.03,.45),V(0,.03,-.45),.0125,.006,12,wood);
+  else tube(p,'grip handle',V(0,.035,.47),V(0,.035,.24),.0165,.0135,12,rubber);
   if(club) {
-    tube(p,'golf shaft',V(0,.078,.37),V(.017,.082,-.353),.026,.031,9,steel);
-    bevel(p,'club head',[-.04,.038,-.451,.224,.103,-.326],.022,steel);
+    tube(p,'golf shaft',V(0,.035,.245),V(.004,.035,-.42),.0085,.0075,9,steel);
+    bevel(p,'club head',[-.014,.012,-.478,.092,.058,-.408],.012,steel);
   } else {
-    cyl(p,'grip butt','z',[0,.084,.436],cue?.043:.062,.064,10,cue?wood:rubber);
-    if(cue) cyl(p,'cue tip','z',[0,.168,-.428],.024,.025,10,cream);
+    tube(p,'grip butt',V(0,.03,.478),V(0,.03,.17),.0135,.0115,12,black);
+    cyl(p,'cue tip','z',[0,.03,-.456],.0066,.02,10,cream);
   }
 }
 
