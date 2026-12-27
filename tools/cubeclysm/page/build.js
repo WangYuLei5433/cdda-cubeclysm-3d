@@ -82,7 +82,8 @@ function packed(geometry) {
   return mergeVertices(g, 1e-5);
 }
 
-window.buildAll = async (only = null) => {
+/** `parts`: called with each recipe and its merged model instead of writing it (rigs.mjs). */
+const buildAll = async (only = null, parts = null) => {
   await loadFaces('/faces/');
   const out = [];
   let all = [...TERRAIN.map((r) => ({ ...r, group: r.dir ?? 'terrain' })), ...FIELDS.map((r) => ({ ...r, group: 'fields' })), ...TRAPS.map((r) => ({ ...r, group: 'traps' })), ...SLAMFIRE_ITEMS.map((r) => ({ ...r, group: 'items' })), ...CROSSBOW_ITEMS.map((r) => ({ ...r, group: 'items' })), ...ROOF_ACCESS.filter((r) => !TERRAIN_REDRAW.some((e) => e.id === r.id)).map((r) => ({ ...r, group: 'terrain' })), ...[...RECIPES, ...FAUNA, ...MONSTERS_HUMAN, ...MONSTERS_FAUNA, ...MONSTERS_STRANGE, ...DORMANT].map((r) => ({ ...r, group: 'zombies' })), ...ARCHETYPES.map((r) => ({ ...r, group: 'archetypes' })), ...HUMANS.map((r) => ({ ...r, group: 'humans' }))];
@@ -140,13 +141,14 @@ window.buildAll = async (only = null) => {
     afterBake?.();
     if (recipe.batchMesh) {
       // These static models share an opaque atlas. Batch their facets for forest instancing.
-      const meshes = root.children;
+      const meshes = [...root.children]; // root.clear() empties the list itself
       const geometry = mergeGeometries(meshes.map((mesh) => mesh.geometry));
       for (const mesh of meshes) mesh.geometry.dispose();
       const material = meshes[0].material;
       root.clear();
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = recipe.id + '_mesh';
+      if (parts) mesh.userData.parts = meshes.map((m) => ({ name: m.name.replace(/^block_/, ''), geometry: m.geometry }));
       root.add(mesh);
     }
     if (recipe.batchByMaterial) {
@@ -167,6 +169,8 @@ window.buildAll = async (only = null) => {
         root.remove(...meshes);
         const mesh = new THREE.Mesh(mergeGeometries(geometries), material);
         mesh.name = roof ? 'roof_body' : material.transparent ? 'glazing' : 'closed_body';
+        // Which vertices came from which block, in order: creature rigs (rigs.mjs).
+        if (parts) mesh.userData.parts = meshes.map((m) => ({ name: m.name.replace(/^block_/, ''), geometry: m.geometry }));
         (roof ? roofNode : root).add(mesh);
         for (const geometry of geometries) geometry.dispose();
       }
@@ -192,6 +196,10 @@ window.buildAll = async (only = null) => {
           for (const mesh of meshes) mesh.geometry.dispose();
         }
       });
+    }
+    if (parts) {
+      parts(recipe, root);
+      continue;
     }
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root, recipe.preciseBounds);
@@ -256,5 +264,26 @@ window.buildAll = async (only = null) => {
       : (recipe.surface === 'floor' || recipe.surface === 'roof') && slab ? { top: slab.atlasRects.top } : undefined;
     out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, door: recipe.door, alongWall: recipe.alongWall, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, kit: recipe.kit, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
   }
+  return out;
+};
+
+window.buildAll = (only) => buildAll(only);
+
+/** The blocks each merged creature is made of: per mesh, [name, vertices, min x, y, z, max x, y, z]. */
+window.creatureParts = async (only) => {
+  const out = {};
+  const n = (v) => +v.toFixed(4);
+  await buildAll(only, (recipe, root) => {
+    const meshes = [];
+    root.traverse((o) => {
+      if (!o.userData.parts) return;
+      meshes.push(o.userData.parts.map(({ name, geometry }) => {
+        geometry.computeBoundingBox();
+        const { min, max } = geometry.boundingBox;
+        return [name, geometry.attributes.position.count, n(min.x), n(min.y), n(min.z), n(max.x), n(max.y), n(max.z)];
+      }));
+    });
+    out[recipe.id] = { bound: recipe.bound, ids: recipe.ids, source: recipe.source, meshes };
+  });
   return out;
 };

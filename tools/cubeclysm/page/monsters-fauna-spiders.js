@@ -125,9 +125,9 @@ export const SPIDERS = {
   // The leg alone: raw stump one end, forks and claws groping at the other.
   spider_cellar_leg: (p, id) => {
     const c = 0x8a6f50, pt = legPaint(id, c, { joints: [.5], bands: 5, band: 0x5a4632 });
-    limb(p, 'thigh', [[-.10, .06, .62], [-.04, .10, .42], [.03, .34, .16], [.02, .48, -.02]], [.062, .070, .060, .046], pt, 8);
+    limb(p, 'stump', [[-.10, .06, .62], [-.04, .10, .42], [.03, .34, .16], [.02, .48, -.02]], [.062, .070, .060, .046], pt, 8);
     bead(p, 'stump-flesh', { at: V(-.10, .06, .63), n: V(-.1, -.05, 1).normalize() }, .056, 0xb06a5a, { sink: .4 }); for (let i = 0; i < 5; i++) { const a = i * 1.26; chain(p, 'stump-shard' + i, [[-.10 + Math.cos(a) * .048, .06 + Math.sin(a) * .046, .60], [-.10 + Math.cos(a) * .066, .062 + Math.sin(a) * .056, .69 + (i % 2) * .03]], [.022, .002], fur(shade(c, .7), id), 4); }
-    branch(p, id, 'fork-a', [.02, .48, -.02], [.75, -.30, -.75], .34, .040, 2, c); branch(p, id, 'fork-b', [.02, .48, -.02], [-.8, .10, -.55], .32, .036, 1, c, -1); branch(p, id, 'fork-c', [.03, .34, .16], [.9, -.3, .5], .26, .028, 1, c);
+    branch(p, id, 'fork-leg-a', [.02, .48, -.02], [.75, -.30, -.75], .34, .040, 2, c); branch(p, id, 'fork-leg-b', [.02, .48, -.02], [-.8, .10, -.55], .32, .036, 1, c, -1); branch(p, id, 'fork-leg-c', [.03, .34, .16], [.9, -.3, .5], .26, .028, 1, c);
   },
   spider_jumping_giant: (p, id) => arachnid(p, id, jumper),
   spider_jumping_giant_s: (p, id) => arachnid(p, id, young({ ...jumper, color: 0x7d7078, eyes: JUMP(1.05) }, 1)),

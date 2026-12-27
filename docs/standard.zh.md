@@ -17,16 +17,16 @@
 | 原点 | 脚底中心，立在 y = 0。四足时手脚都着地，拖地的部件也要触地，误差在几厘米以内。 |
 | 文件 | 每个模型一个 `.glb`（glTF 2.0，不压缩），按 CDDA id 命名；旁边放一张 4 倍放大的贴图集 `.png`，方便重绘。 |
 | 贴图 | 每个模型一张贴图集，最近邻采样，不烘焙光照或阴影。脸部用 128 px 的画布，身体约 160 px/米。 |
-| 骨骼 | 人形角色（玩家、NPC、人形丧尸）共用一套标准骨骼，所有部件都是挂在关节上的刚体方块，肘部和膝部有关节帽。关节名、转动中心、转动方向和关节帽见 [2.1 人形骨骼规范](#21-人形骨骼规范)。 |
-| 衣物 | 玩家和 NPC 用裸体基础模型（`characters/human_male_nude.glb`、`human_female_nude.glb`），由引擎按角色实际穿戴叠上穿戴层。每件可穿戴物品一个穿戴层 `models/cubeclysm/worn/<id>.glb`，和地上的物品模型分开。见 [2.2 穿戴层](#22-穿戴层衣柜)。 |
+| 骨骼 | 人形角色（玩家、NPC、人形丧尸）共用一套标准骨骼。关节名、转动中心、转动方向见 [2.1 人形骨骼规范](#21-人形骨骼规范)。其他怪物没有骨骼，由 `rigs.json` 说明哪些顶点是哪条腿、哪只翅膀，见 [2.1 非人形怪物的部件](#非人形怪物的部件)。 |
+| 人物和衣物 | 玩家和 NPC 由引擎按角色数据生成，穿什么样的衣服查 `models/cubeclysm/garments.json`，见 [2.2 衣物清单](#22-衣物清单)。人形怪物和大部分衣物的物品模型用同一套代码生成，见 [2.3](#23-圆滑人物人形怪物与衣物物品)。 |
 | 身体动画 | 所有人形共用一个动作文件 `models/cubeclysm/animations/humanoid_motion.glb`（站立、走、跑、蹲行、匍匐和六种持物姿势），按关节名套用，只记录关节转动。手持物的握点在 `models/cubeclysm/grips.json`。见 [2.1](#21-人形骨骼规范) 的「共享动作片段」和「手持物的握点」。 |
 | 特效动画 | 一个名为 **`FX`** 的循环 glTF 动画，周期 2.4 s，**只动 `fx_*` 节点，绝不动关节**，引擎可以把它叠在任何身体动画上，也可以不播放。 |
-| 面数 | 只作参考：丧尸约 200–500 面，骷髅类约 1000 面。 |
+| 面数 | 只作参考：方块丧尸约 200–500 面，骷髅类约 1000 面；圆滑的人形怪物平均约 1.1 万面，衣物物品约 1000 面。 |
 | 署名 | 每个 `meshset.json` 条目都写 `author`、`license`、`source`。 |
 
 ## 2.1 人形骨骼规范
 
-玩家、NPC 和人形丧尸都用这一套骨骼，由 `tools/cubeclysm/page/humanoid.js` 生成。同一套动作、手持物和衣物都按下面的关节名挂接，所以**关节名和层级不能随意改动**；要加关节，先改本节。
+玩家、NPC 和人形丧尸都用这一套骨骼，由 `tools/cubeclysm/page/humanoid.js` 生成。下面说的方块和关节帽是方块模型的；圆滑人物（2.3 节）用同名同位置的关节，表面按关节平滑蒙皮，没有关节帽。同一套动作、手持物和衣物都按下面的关节名挂接，所以**关节名和层级不能随意改动**；要加关节，先改本节。
 
 ### 关节层级
 
@@ -126,85 +126,102 @@
 | `two` | 需要双手的近战武器 | 前上方（约 49°） |
 | `one` | 其余 | 前上方（约 57°） |
 
-## 2.2 穿戴层（衣柜）
+重新推算：`node tools/cubeclysm/grips.mjs`（没有 `--only`，几秒算完全部；换了物品模型后跑一次）。结果不对时改 `grip-overrides.json` 再跑，不要直接改 `grips.json`。
 
-穿在身上的衣物和地上的物品是两套造型。地上的 `items/<id>.glb` 是平放的物品；穿戴层 `worn/<id>.glb` 是这件衣物穿在标准人体上的样子，由 `tools/cubeclysm/page/worn.js` 生成，`meshset.json` 头部的 `wardrobe` 记录基础模型和穿戴层索引：
+### 非人形怪物的部件
+
+野兽、鸟、虫、鱼、机器各是一个合并好的网格，没有骨骼。`tools/cubeclysm/rigs.mjs` 按配方里的方块名字认出部件，写到 `models/cubeclysm/rigs.json`（`meshset.json` 头部的 `creatureRigs`）。引擎按它把网格切开、绕关节转动，模型文件本身不变：
 
 ```json
-"wardrobe": { "base": { "male": "models/cubeclysm/characters/human_male_nude.glb", "female": "…" }, "worn": "models/cubeclysm/worn/index.json" }
+{ "<怪物 id>": { "meshes": [3312], "size": [x, y, z],
+    "limbs": [{ "kind": "leg", "side": -1, "at": [x, y, z], "ranges": [[网格, 起始顶点, 顶点数]], "order": 0 }] } }
 ```
 
-索引 `worn/index.json` 的 `layers` 按 CDDA 物品 id 列出文件、所在层（`layer`）、是否盖住头发（`hidesHair`）、是否手工造型（`made`）。
+- `kind`：`leg` `arm` `wing` `fin` `tail` `head` `jaw` `antenna` `segment` `rotor` `wheel`。`side`：−1 左、1 右、0 中间。`at`：关节位置。
+- `order`：第几对腿（0 是最前）；`parent`：挂在哪个部件上（下颌挂在头上）；`splay`：向两侧伸的腿（昆虫）；`folded`：收拢的翅膀。
+- 只碰着肢体、不碰身体的小件（爪子、角尖、眼珠）自动归到那个肢体；其余没被认领的方块算身体。只有一条腿时，同时有 `thigh` 和 `foot` 才算（单腿跳）。放在 `moving()` 里的方块自己有动画，不参与。一个部件都没有的怪物不写进文件，整块移动。
 
-### 裸体基础模型
+**方块名字决定能不能动**，新画怪物时照着取名：
 
-`humans.js` 里的 `human_male_nude`、`human_female_nude`：标准骨骼上的人体，`outfit.style: 'nude'`，全身只有皮肤色，没有身体细节，只保留脸和头发。供预览。引擎实际用的是 2.3 节光头的 `look/body_*`（按肤色和眼睛颜色换贴图），再按 CDDA 的穿戴列表（从里到外）叠穿戴层。
-
-### 一个穿戴层由两部分组成
-
-| 部分 | 内容 | 引擎怎么用 |
-|---|---|---|
-| 贴图层 | 标准人体各方块（`torso` `neck` `head` `upper_arm.L/R` `forearm.L/R` `hand.L/R` `thigh.L/R` `shin.L/R` `foot.L/R`）被这件衣物覆盖的面，其余透明。不导出几何：根节点 `extras.worn.skin[部位]` 记录标准部位的包围盒（关节空间），以及画了的每个面在贴图集里的位置 `faces[面] = [x, y, w, h]`（比例，y 向下）。 | 逐面拷到角色自己的同名方块的同一面上（任何体型都是面对面拷贝）。肘帽、膝帽取小臂、小腿的面。 |
-| 3D 件 | 挂在骨骼关节上的方块，名字是 `wear-<部位>-…`，按标准人体的这个部位建模。 | 克隆到角色的同名关节上，把标准部位的包围盒按轴映射到角色自己的部位包围盒，所以宽窄胖瘦都贴合。 |
-
-`extras.worn` 还有 `layer`、`hidesHair`、`made`、`pieces`。贴图集里有一个永不绘制的退化三角形 `worn-atlas`，只为把贴图带进文件。
-
-### 覆盖范围从哪来
-
-覆盖范围、层、材质用引擎自己解析的数据：Vox 的 `tools/census/armor.test.ts` 启动无头引擎，导出全部可穿戴物品到 `tools/cubeclysm/page/worn-data.json`（已经解析了 copy-from、变体和子部位）。只保留标准人体的部位；只覆盖变异肢体的物品没有穿戴层。CDDA 版本更新后重新导出、重建 `worn_*`。
-
-子部位对应到方块面上的纵向区间（v 从面的上边往下量）：`torso_upper` 0–0.55，`torso_lower` 0.5–0.9，`torso_waist` 0.85–1，`leg_hip` 是大腿顶部加躯干最下面一截（骨盆在躯干方块里），`arm_shoulder`/`arm_upper` 是大臂，`arm_elbow`/`arm_lower` 是小臂，`foot_ankle` 是小腿底部和脚，头部按额头、头顶、后颈、耳朵、眼、口鼻分区。完整表在 `worn.js` 的 `regionsOf()`。
-
-### 自动规则
-
-每件可穿戴物品都先有一个自动穿戴层：
-
-- **颜色和质地**：颜色取 CDDA 的颜色名（调成偏灰的布色）；质地按材质分为布、牛仔布、针织、皮革、合成纤维、金属。金属且颜色为灰白的直接用金属灰。
-- **短袖短裤**：肢体子部位覆盖率 ≤ 60%，且下一节没被覆盖时，布料只画到相应长度。
-- **3D 外壳**：`OUTER`、`BELTED` 层和硬质（`rigid`）衣物在躯干和四肢上做外壳，离身体的距离按层递增（`SKINTIGHT`/`NORMAL` 4–8 mm，`WAIST` 12 mm，`OUTER` 16 mm，`BELTED` 24 mm），外层总能包住里层。鞋靴（非贴身的脚部衣物）和手套也有外壳，鞋带鞋底。
-- **帽子和头盔**：头顶覆盖率 ≥ 50% 且不是贴身层时，做一顶盖到眉毛的帽壳；同时盖住后颈或耳朵的再加后沿；同时盖住眼口的（全盔）往下盖到头高的 62%（鼻子下方）。头顶覆盖率 ≥ 50% 的都会藏起头发。
-- **没有覆盖部位的穿戴物**：CDDA 里领带、领结、领带夹没有覆盖部位，自动规则做不出来，只能在 `worn-made.js` 里手工造型（`WORN` 收录有手工条目的这类物品）。CDDA 把它们标为硬质，要用 `replacePieces` 只挂自己的部件，否则会按覆盖范围生成一整块外壳挡住衬衫。
-- **斜挎**：挂在胸前（`torso_hanging_front`）的包、水壶类（`worn.js` 的 `SLUNG`）挂在一侧胯前，斜挎带用台阶状的小方块拼出对角线，从胸前过对侧肩膀到背后；包在右胯，水壶在左胯。
-- **裙装**：带 `ALLOWS_LEG_TENTACLES`（下摆开放）并覆盖胯部的，做一个围住双腿的裙摆，长度到所覆盖的最低处，不在两条腿上分别画。胯部一圈腰带贴身挂在躯干上（`wear-torso-skirt`）；下面分 2–3 层逐层外扩（A 字形，越往下越宽），每层左右两半分别挂在两条大腿上（`wear-thigh.L-skirtN` / `wear-thigh.R-skirtN`），走路时随腿摆动。两半各越过中线 3 cm 互相重叠（左半稍靠前），迈步时中间不会出现缝。裙摆画竖向褶皱，最下一层画下摆线。连衣裙类（id 含 dress、gown、kimono 等）的上身另画领口和腰线。
-- **其他**：盖住眼睛的做一道眼镜条，盖住口鼻且不贴身的做面罩板，`torso_hanging_back` 做背包和肩带，`torso_hanging_front` 做胸前小包（大小按体积分四档）。
-
-### 手工造型
-
-常见衣物在 `tools/cubeclysm/page/worn-made.js` 里手工调整，和自动规则用同一套工具：可以改颜色质地（`base`、`kind`）、重排覆盖区间（`cov`）、在贴图上加细节（`paint`）、给 3D 件加细节（`paintPiece`）、追加或替换 3D 件（`pieces`、`replacePieces`）、决定是否藏头发（`hidesHair`）。第一批是默认职业的全套（`jeans` `longshirt` `socks` `sneakers` `boxer_shorts` `bra` `panties`）和 `tshirt` `hoodie` `backpack` `hat_ball`，以及全部护目类（34 件），都按 `faces.js` 的五官位置（眼睛在头部正面从上往下 48%、左右各 18%）摆放，脸上不画贴图：
-- 带镜腿的眼镜（`glassesOn`）：普通、老花、双光、太阳镜、套镜，圆框（怪异墨镜、改装 AR 眼镜），包裹式整片镜片（防弹眼镜、安全眼镜），硬纸框（日食眼镜），AR 眼镜（加厚的显示条、镜腿电子模块、右上的摄像头）。镜框离脸 2 mm，外端绕过脸角，镜腿贴着头侧外面到耳朵。
-- 护目镜（`gogglesOn`）：双眼罩杯（化学、玻璃、焊接、自制防护）、整片镜片（滑雪）、小罩杯（泳镜），绑带绕头一圈；夜视和红外加向前的镜筒，打开时镜片发光；军用夜视镜按描述"掀起"在额头上，打开时放下。
-- 单片眼镜（右眼，带链）、皮眼罩（左眼，细绳绕头）、布/胶带/草编眼罩（绕头的带子，后面打结）、面罩护板（额头到下巴的透明面板，头箍）。
-
-### 变体颜色、破损、脏污
-
-`extras.worn` 记录绘制用的底色 `base` 和 CDDA 颜色名 `color`；`worn/index.json` 的 `colors` 是布料调色板。快照里一件衣物的颜色（变体颜色，比如红色 T 恤）和 `color` 不同时，引擎保持明暗、把 `base` 换成调色板里的颜色。快照的破损等级（0–4）和是否脏，在引擎里画成磨破的深色斑块和泥渍。
-
-### 尺寸
-
-自动穿戴层的贴图用 80 px/m，手工造型用身体的 160 px/m。没覆盖到的方块只保留最小贴图。全部约 2700 件共约 57 MB。
-
-### 构建
+| 部件 | 名字里要有（独立的词，用空格、`-`、`_` 隔开） |
+|---|---|
+| 腿 | `leg` `foreleg` `thigh` `shin` `paw` `hoof` `toe`。后腿写 `hind-leg`，写成 `hindleg` 认不出。围着身体一圈的腿（三尖树的根、三脚架）每条用一个方块，名字正好是 `root leg`、`leg core`、`faceted leg` 或 `lune leg` |
+| 翅膀 | `wing`；收拢的写 `folded-wing-…`。`wing-cover…`、`wing-case` 算身体 |
+| 头 | `head` `neck` `skull` `muzzle`；贴着头的眼、耳、角、牙、喙会自动归进来 |
+| 下颌 | 往下张的以 `lower-jaw`、`lower-bill`、`lower-beak`、`dropped jaw` 开头，几个头各有各的；向两侧张的写 `mandible` |
+| 尾巴 | `tail` |
 
 ```bash
-node tools/cubeclysm/build.mjs --only worn_jeans,worn_tshirt     # 或全部 worn_*
-npm run bind -- --only worn_jeans,worn_tshirt                    # 复制到 models/cubeclysm/worn/ 并更新 worn/index.json
+node tools/cubeclysm/rigs.mjs --only mon_dog,mon_crow     # 只重算这几个，其余保留
+node tools/cubeclysm/rigs.mjs --parts /tmp/parts.json     # 全部重算（约 2 分钟），部件表存进文件，下次直接用
 ```
 
-## 2.3 外观层（身体、发型、胡子、体格）
+模型重建后要重跑。如果输出 `to rebuild first: …`，说明配方改过而模型没重建，顶点对不上：先用 `build.mjs --only` 重建并绑定。
 
-衣服下面的身体也按角色的属性显示，由 `tools/cubeclysm/page/look.js` 生成，索引在 `models/cubeclysm/look/index.json`（`meshset.json` 的 `wardrobe.look`）。
+## 2.2 衣物清单
 
-| 种类 | 文件 | 内容 |
+`models/cubeclysm/garments.json`（`meshset.json` 的 `wardrobe.garments`）写明每件可穿戴物品穿在身上是什么样，共 2973 件。引擎（Cataclysm-Vox `src/render/character/person/clothes.ts`）有各种版型，按清单和穿的人的体型当场裁出衣服：
+
+```json
+"jeans": { "cut": "trousers", "c": "#…", "t": "#…", "m": "#…", "s": "#…", "k": "blue", "o": ["belt"], "size": 0.4 }
+```
+
+| 字段 | 含义 |
+|---|---|
+| `cut` | 版型：`shirt` `coat` `trousers` `dress` `suit` `boots` `helmet` `mask` `pack` `sling`……；`none` 表示穿上也看不见 |
+| `c` `t` `m` `s` | 主色、镶边、金属、鞋底的颜色 |
+| `k` | 这些颜色对应的 CDDA 颜色名；快照里是别的颜色（变体）时，引擎据此换色 |
+| `sleeve` `hem` `len` `size` | 袖长、下摆、长短、大小 |
+| `o` | 细节，如 `belt` `loose` `metal` `plate` |
+
+由 `tools/cubeclysm/garments.mjs` 生成：
+
+1. 版型和长短取自 CDDA 的覆盖数据 `tools/cubeclysm/page/worn-data.json`（由 Vox 的 `tools/census/armor.test.ts` 启动引擎导出，CDDA 更新后重新导出）；覆盖数据分不清的（棒球帽和牛仔帽）看 id。
+2. 颜色取自这件物品自己的模型，所以身上穿的和地上放的颜色一致；没有模型时用 CDDA 的颜色名。
+3. `tools/cubeclysm/garments-made.json` 的手工字段盖在最上面。**要改某件衣服就改这个文件**，不要直接改 `garments.json`。
+
+```bash
+node tools/cubeclysm/garments.mjs                 # 重新生成清单
+node tools/cubeclysm/garments.mjs --list coat     # 列出某个版型下的全部物品
+node tools/cubeclysm/garment-items.mjs --only 改过的id   # 地上的样子也跟着更新（2.3 节）
+```
+
+早先的方块穿戴层（`page/worn.js`、`worn-made.js`、`models/cubeclysm/worn/`）和外观层（`page/look.js`、`models/cubeclysm/look/`）游戏已经不用，文件暂时保留。
+
+## 2.3 圆滑人物、人形怪物与衣物物品
+
+玩家、人形怪物、地上的衣物是同一套造型代码做出来的，所以风格和颜色一致。代码在 Cataclysm-Vox 的 `src/render/character/person/`；模型库的 `tools/cubeclysm/people/bundle.mjs` 把它打包过来用。因此下面两个脚本需要本机有 Cataclysm-Vox（默认找 `../../gamedesign/Cataclysm-Vox`，不在那里时设环境变量 `CATACLYSM_VOX`），**那边的人物代码改了，这里要重新生成才会跟上**。
+
+| 脚本 | 读 | 写 |
 |---|---|---|
-| 身体 | `look/body_<性别>_<肤色>_<眼睛>.glb` | 光头的裸体，按 CDDA 的肤色（`SKIN_PINK` `SKIN_LIGHT` `SKIN_MEDIUM` `SKIN_TAN` `SKIN_DARK` `ALBINO` `PALE` `SUNBURN`）和眼睛颜色（brown blue green hazel amber gray）各一个，共 96 个。同一性别的所有身体方块完全相同、贴图布局一致，所以引擎只换贴图。 |
-| 发型 | `look/hair_<CDDA 发型 id>.glb` | 27 种 CDDA 发型（光头除外）对应到 `hair.js` 的造型，超长发、长莫西干等另加长发块。格式同穿戴层：头上画的头发是贴图层，发块是 3D 件。 |
-| 胡子 | `look/beard_<CDDA 胡子 id>.glb` | 27 种 CDDA 胡子（`FACIAL_HAIR_NONE` 除外）：胡茬、各种八字胡、山羊胡、络腮胡等画在脸上，长胡子另有垂下的 3D 块。 |
-| 体格 | `look/build_<muscular/thin/heavy/obese>.glb` | 半透明的明暗线条（腹肌和肱二头肌、肋骨、肚腩、双下巴），叠在任何肤色上。 |
+| `tools/cubeclysm/people.mjs` | 配方 + 方块模型 `monsters/<id>.glb` | `models/cubeclysm/monsters/people/<id>.glb`（376 个） |
+| `tools/cubeclysm/garment-items.mjs` | `garments.json` | `models/cubeclysm/items/worn/<id>.glb`（940 个） |
 
-- **身体印花**：裸体身体像玩具人偶一样印了几条比肤色深一些的线：锁骨、胸线（男女不同）、肚脐、腹股沟线、脊柱和肩胛骨、膝盖骨、手指、脚趾。见 `body-print.js`。
-- **着色**：发型和胡子用浅灰 `hairRef`（#c0c0c0）绘制，引擎按 `hairColors`（CDDA 的 10 种发色）保持明暗、换成发色。
-- **体格的选法（引擎）**：力量 ≥ 12 加肌肉；CDDA 体脂 BMI < 2 加肋骨，≥ 5 加肚腩，≥ 10 换成肥胖；身高按 175 cm 为标准整体缩放（限制在 0.85–1.15 倍）。
-- **叠放顺序**：身体 → 体格 → 胡子 → 头发 → 衣物（从里到外）。衣物里有藏头发的（帽子、头盔、兜帽）时，发型和胡子的 3D 件隐藏。
+- **人形怪物**：凡是方块模型用标准骨骼、配方里有 `outfit` 的怪物都换成圆滑版。身体、脸、头发、衣服由配方翻译成人物代码的参数（`people/dress.mjs`），驼背、肚腩、肿瘤做成身体的隆起，其余特殊部件从方块模型取来磨圆（`people/parts.mjs`）。整团血肉、机器人等不成人形的走 `people/soft.mjs`。`FX` 动画保留。
+- **衣物物品**：把身上的衣服"脱下来放平"（`people/laid.mjs`）。金属护甲、假发、毯子、面具等保留原来单独做的模型，名单是脚本里的 `OWN`。
+- 两个脚本都会把 `meshset.json` 的条目改指到新文件；`bind.mjs` 重新绑定时保留这些路径。加 `--no-bind` 只生成不绑定。
+
+### 改一个模型的完整步骤
+
+```bash
+# 人形怪物：先改 page/ 下的配方，重建方块模型，再做圆滑版
+node tools/cubeclysm/build.mjs --only mon_zombie_cop
+npm run bind -- --only mon_zombie_cop
+node tools/cubeclysm/people.mjs --only mon_zombie_cop
+
+# 其他怪物：重建后重算部件
+node tools/cubeclysm/build.mjs --only mon_dog
+npm run bind -- --only mon_dog
+node tools/cubeclysm/rigs.mjs --only mon_dog
+
+# 衣物：改 garments-made.json 后
+node tools/cubeclysm/garments.mjs
+node tools/cubeclysm/garment-items.mjs --only jeans
+node tools/cubeclysm/grips.mjs
+```
+
+- **`build.mjs` 一定要带 `--only`**。不带就会重建全部上万个模型，又慢，又会覆盖没打算动的文件。
+- `meshset.json` 里的路径变了以后，在 Vox 里重新链接：`CUBECLYSM_DIR=<本仓库> node tools/cubeclysm/link.mjs`。只改模型内容或 `rigs.json`、`garments.json`、`grips.json` 不用重新链接。
 
 ## 3. 体积与体型（以 CDDA 官方数据为准）
 

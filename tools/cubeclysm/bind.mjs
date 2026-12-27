@@ -62,7 +62,9 @@ if (!values.characters) {
   const props = propGroups.flatMap((group) => index[group] ?? []);
   for (const prop of props) {
     if (prop.field || !selected(prop.id)) continue;
-    const file = queue(prop.path, `${prop.group}/${prop.id}.glb`);
+    const built = queue(prop.path, `${prop.group}/${prop.id}.glb`), worn = built.replace('/items/', '/items/worn/');
+    // Clothes lie about as they are worn (garment-items.mjs), whatever was built for them here.
+    const file = existsSync(join(root, worn)) ? worn : built;
     const target = prop.id === 'vehicle_parts' ? { id: libraryIds(prop, props), library: true } : prop.groupOf ? { groupOf: prop.groupOf, footprint: prop.footprint } : { id: prop.ids ?? prop.id };
     const metadata = Object.fromEntries(propKeys.filter((key) => prop[key]).map((key) => [key, prop[key]]));
     updates.set(file, {
@@ -89,6 +91,7 @@ if (!values.characters) {
 const propCount = updates.size;
 if (values.characters || only) {
   const mapping = JSON.parse(readFileSync(join(import.meta.dirname, 'mapping.json'), 'utf8'));
+  const stale = [];
   const mapped = [...mapping.characters, ...mapping.monsters];
   const listed = new Set(mapped.flatMap(({ id }) => id));
   const monsters = index.models ?? [];
@@ -99,11 +102,15 @@ if (values.characters || only) {
   }
   for (const { id, built: path, file: destination } of mapped) {
     if (!existsSync(join(sources, path)) || !selected(id, basename(path, '.glb'))) continue;
-    const file = queue(path, destination);
+    const block = queue(path, destination), person = block.replace('/monsters/', '/monsters/people/');
+    // A humanoid monster is bound to its rounded model, made from this one (people.mjs).
+    const file = existsSync(join(root, person)) ? person : block;
+    if (file === person) stale.push(id);
     const fallback = path.startsWith('humans/') ? 'humans' : 'recipes';
     const source = built.get(path)?.source ?? `tools/cubeclysm/page/${fallback}.js`;
     updates.set(file, { id, file, ...own, style: 'cubeclysm', source });
   }
+  if (stale.length) console.log(`Now make the rounded ones again: node tools/cubeclysm/people.mjs --only ${stale.join(',')}`);
 
   // The shared humanoid motion (page/motion.js): its own folder, named by the set's
   // humanoidMotion for engines, and listed (with its clips' roles) for the studio to preview.

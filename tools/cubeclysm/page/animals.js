@@ -1,6 +1,7 @@
 // Cubeclysm animals, low-poly with painted textures (humanoids stay in the block style of
 // humanoid.js). Real size after the CDDA volume and description, standing on the ground, the head
-// towards −Z like every monster. Static models for now (no rig or clips).
+// towards −Z like every monster. Block names say what moves (leg, folded-wing, tail, lower-jaw, tooth…):
+// rigs.mjs reads the limbs from them.
 import { Ray } from 'three';
 
 import { GLASS, STEEL, V, blob, bevel, cyl, fill, flat, hull, layers, rng, shade, speckle, tube } from './item-kit.js';
@@ -117,7 +118,7 @@ function birdFeet(p, name, scale, anchors, base) {
       tube(p, `toe-${i}-${j}-base`, root, joint, r * .81, r * .54, 4, paint);
       tube(p, `toe-${i}-${j}-tip`, joint, end, r * .55, r * .42, 4, paint);
       const tip = V(x + dx, 0, z + dz);
-      hull(p, `claw-${i}-${j}`, [
+      hull(p, `toe-${i}-${j}-claw`, [
         end.clone().add(V(-r * .32, 0, 0)), end.clone().add(V(r * .32, 0, 0)),
         end.clone().add(V(0, r * .45, 0)), tip,
       ], flat(shade(base, .64)));
@@ -146,9 +147,9 @@ function crow(p) {
     for (let i = 0; i < 5; i++) {
       const from = [s * (.046 - i * .0011), .166 - i * .011, -.047 + i * .017];
       const to = [s * (.037 - i * .002), .122 - i * .004, .167 - i * .010];
-      feather(p, `primary-${s}-${i}`, from, to, .024, [s,.32,0], (_, facet) => flat(shade(colors[i], facet ? 1.12 : .93)));
+      feather(p, `folded-wing-primary-${s}-${i}`, from, to, .024, [s,.32,0], (_, facet) => flat(shade(colors[i], facet ? 1.12 : .93)));
     }
-    loft(p, `wing-coverts-${s}`, [[s * .037,.153,-.066,.010,.018],[s * .047,.156,-.036,.014,.029],
+    loft(p, `folded-wing-shoulder-${s}`, [[s * .037,.153,-.066,.010,.018],[s * .047,.156,-.036,.014,.029],
       [s * .053,.147,.010,.013,.026],[s * .050,.143,.055,.007,.020],[s * .043,.131,.101,.004,.009]], cowl, 7);
   }
   for (let i = -2; i <= 2; i++) {
@@ -174,7 +175,7 @@ function turkey(p) {
   loft(p, 'head', [[0,.816,-.280,.022,.027],[0,.843,-.304,.035,.036],[0,.844,-.329,.031,.029],
     [0,.832,-.354,.019,.018]], slate, 10, 225);
   loft(p, 'beak', [[0,.826,-.349,.016,.010],[0,.827,-.367,.014,.008],[0,.817,-.393,.004,.003]], flat(0xb0a184), 7);
-  loft(p, 'snood', [[0,.856,-.343,.009,.011],[0,.848,-.365,.008,.008],[.003,.829,-.374,.007,.006],
+  loft(p, 'wattle-snood', [[0,.856,-.343,.009,.011],[0,.848,-.365,.008,.008],[.003,.829,-.374,.007,.006],
     [.007,.812,-.374,.004,.004]], caruncle, 7);
   for (const s of [-1,1]) {
     birdsEye(p, `eye-${s}`, s * .031,.851,-.330,.0088,0xa48780,0x221b17,s);
@@ -183,9 +184,9 @@ function turkey(p) {
   loft(p, 'wattle', [[0,.811,-.307,.016,.012],[0,.777,-.307,.022,.016],
     [0,.742,-.293,.014,.014],[0,.719,-.282,.005,.006]], caruncle, 8);
   for (const [i,y,z] of [[0,.738,-.301],[1,.708,-.297],[2,.685,-.289],[3,.663,-.282]]) {
-    blob(p, `caruncle-${i}`, [.013 - i*.001,.013,.011], [(i%2 ? -.008 : .009),y,z], caruncle, {}, 2, 7);
+    blob(p, `wattle-caruncle-${i}`, [.013 - i*.001,.013,.011], [(i%2 ? -.008 : .009),y,z], caruncle, {}, 2, 7);
   }
-  loft(p, 'beard', [[0,.545,-.244,.014,.013],[0,.503,-.266,.010,.007],[.006,.461,-.285,.006,.004],
+  loft(p, 'breast-tassel', [[0,.545,-.244,.014,.013],[0,.503,-.266,.010,.007],[.006,.461,-.285,.006,.004],
     [.009,.432,-.275,.002,.003]], plumage('beard',0x25201c,0x3d342d), 6);
   const barred = (i, side) => (ctx,x,y,w,h) => {
     const base = side ? 0x493b34 : 0x41342d;
@@ -198,13 +199,13 @@ function turkey(p) {
   };
   for (const s of [-1,1]) {
     for (let i = 0; i < 6; i++) {
-      feather(p, `barred-wing-${s}-${i}`, [s*(.130+i*.005),.581-i*.023,-.141+i*.026],
+      feather(p, `folded-wing-barred-${s}-${i}`, [s*(.130+i*.005),.581-i*.023,-.141+i*.026],
         [s*(.131-i*.003),.510-i*.017,.343-i*.016], .049,[s,.27,0],barred);
     }
     // Layer bronze coverts at the shoulder over the barred flight feathers.
     for (let i = 0; i < 6; i++) {
       const z = -.144+i*.054, y = .595 + Math.sin((i+.2)*Math.PI/6)*.049;
-      feather(p, `coverts-${s}-${i}`, [s*(.126 - i*.002),y,z],
+      feather(p, `folded-wing-shoulder-${s}-${i}`, [s*(.126 - i*.002),y,z],
         [s*(.180 - Math.abs(i-2)*.003),y-.085,z+.080], .060,[s,.42,0],
         (zone, side) => flat(shade(i%2 ? 0x75523b : 0x6e513b, zone===2 ? .83 : side ? 1.09 : .96)));
     }
@@ -262,8 +263,8 @@ function zombieDog(p) {
     const x = -.025 + s*.054;
     blob(p,`eye-socket-${s}`,[.013,.017,.019],[x,.609,-.500],muzzle,{},3,8);
     blob(p,`clouded-eye-${s}`,[.006,.008,.009],[x+s*.010,.609,-.502],flat(s<0?0xb8b0a0:0x9a887c),{},3,8);
-    tube(p,`upper-canine-${s}`,V(-.024+s*.031,.535,-.598),V(-.024+s*.026,.510,-.593),.006,.0018,5,bone);
-    tube(p,`lower-canine-${s}`,V(-.024+s*.022,.497,-.581),V(-.024+s*.024,.513,-.583),.004,.0014,5,bone);
+    tube(p,`upper-tooth-${s}`,V(-.024+s*.031,.535,-.598),V(-.024+s*.026,.510,-.593),.006,.0018,5,bone);
+    tube(p,`lower-jaw-canine-${s}`,V(-.024+s*.022,.497,-.581),V(-.024+s*.024,.513,-.583),.004,.0014,5,bone);
   }
   const ear = (name, points, lining) => {
     hull(p,name,points.map(q=>V(...q)),coat);
@@ -305,7 +306,7 @@ function zombieDog(p) {
     const hind = s===1 ? .032 : -.020;
     loft(p,`foreleg-${s}`,[[s*.071,.492,-.229,.055,.065],[s*.092,.346,-.207+f*.42,.040,.038],
       [s*.096,.236,-.231+f,.026,.030],[s*.089,.076,-.246+f,.019,.022],[s*.089,.028,-.252+f,.023,.023]],shank,8);
-    loft(p,`hindleg-${s}`,[[s*.066,.486,.258,.069,.071],[s*.101,.377,.231+hind*.45,.048,.055],
+    loft(p,`hind-leg-${s}`,[[s*.066,.486,.258,.069,.071],[s*.101,.377,.231+hind*.45,.048,.055],
       [s*.092,.294,.172+hind,.033,.034],[s*.097,.151,.321+hind,.022,.023],
       [s*.090,.070,.285+hind,.016,.018],[s*.091,.029,.255+hind,.021,.019]],shank,8);
     for (const [name,x,z,scale] of [

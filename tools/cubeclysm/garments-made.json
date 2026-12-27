@@ -1,0 +1,46 @@
+{
+ "$comment": "By hand on top of garments.mjs: fields of a garment (cut, c, t, m, s, sleeve, hem, len, size, o).",
+ "flag_jumpsuit": {
+  "c": "#a83a36",
+  "t": "#2f4a7c"
+ },
+ "american_flag": {
+  "c": "#b23c38",
+  "t": "#34507e"
+ },
+ "tshirt": {
+  "o": [
+   "loose"
+  ]
+ },
+ "jeans": {
+  "o": [
+   "belt"
+  ]
+ },
+ "longshirt": {
+  "o": []
+ },
+ "boots_combat": {
+  "size": 0.27
+ },
+ "backpack": {
+  "size": 14,
+  "o": []
+ },
+ "backpack_hiking": {
+  "size": 32
+ },
+ "rucksack": {
+  "size": 30,
+  "o": []
+ },
+ "dress": {
+  "len": 0.62
+ },
+ "kevlar": {
+  "o": [
+   "soft"
+  ]
+ }
+}

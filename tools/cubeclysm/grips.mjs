@@ -12,10 +12,14 @@
 //    for a look in the studio.
 //  - a model with an empty node named "grip_point" (the guns) says itself where it is held; its
 //    far end is -z;
+//  - a bow (a block named "string") is held by its grip, limbs up; `string` is where its string is
+//    drawn, level with the grip;
+//  - longer items also say where the other hand goes when both hold it (`at2`): further along
+//    the handle or haft, under a gun's forend, or on what is left of a sword's short grip;
 //  - tools/cubeclysm/grip-overrides.json: { "<item id>": { at, tip } } replaces a guess.
 //
-// Writes models/cubeclysm/grips.json ({ "<item id>": { at: [x,y,z], tip: [x,y,z], len, check?,
-// small? } } in the model's own coordinates: metres, as it lies on the ground) and names it in
+// Writes models/cubeclysm/grips.json ({ "<item id>": { at: [x,y,z], tip: [x,y,z], len, at2?,
+// string?, check?, small? } } in the model's own coordinates: metres, as it lies on the ground) and names it in
 // meshset.json as "itemGrips".
 //
 //   node tools/cubeclysm/grips.mjs
@@ -33,6 +37,8 @@ const SMALL = 0.14;
 /** Thickness ratio of the two ends under which the handle end is a guess. */
 const SURE = 1.3;
 const SAMPLES = 20;
+/** Shortest item both hands can take (m), and how far apart they are on a long one. */
+const LONG = 0.35, APART = 0.28, POLE_APART = 0.4;
 
 /** Block names that mark the end a hand holds, and the far end. */
 const HANDLE = /grip|handle|haft|hilt|stock|pommel|butt|helve|heel/i;
@@ -40,6 +46,9 @@ const TIP = /blade|barrel|muzzle|bore|head|lens|tip|edge|point|spike|bayonet|pro
 /** A block that is the hand's grip itself (a knife's grip, a pistol's grip), not a cap or band on it. */
 const GRIP = /(^|[ _-])grip($|[ _-])/i;
 const NOT_GRIP = /butt|band|cap|tape/i;
+
+/** Blocks a hand can go along. */
+const HAFT = /grip|handle|haft|hilt|shaft|pole|staff|stick|helve|tiller/i;
 
 /** World-space boxes of a .glb's meshes (fx_ particles left out), with their block names; `held`: its grip_point. */
 function boxes(file) {
@@ -81,7 +90,21 @@ export function grip(blocks) {
   const center = all.getCenter(new THREE.Vector3());
   const a = AXES.reduce((best, k) => (size[k] > size[best] ? k : best), 'x');
   const len = size[a];
-  if (blocks.held) return { at: blocks.held.toArray().map(r3), tip: [0, 0, -1], len: r3(len) };
+  if (blocks.held) {
+    // The forend: ahead of the grip, inside the gun (the other hand holds it from below).
+    const at = blocks.held;
+    const d = Math.min(0.32, (at.z - all.min.z) * 0.55);
+    return { at: at.toArray().map(r3), tip: [0, 0, -1], ...(len >= LONG && d > 0.1 ? { at2: [at.x, at.y, at.z - d].map(r3) } : {}), len: r3(len) };
+  }
+  const riser = blocks.find((b) => b.name === 'grip'), strings = blocks.filter((b) => b.name === 'string');
+  if (riser && strings.length && blocks.some((b) => /^limb/.test(b.name))) {
+    const at = riser.box.getCenter(new THREE.Vector3());
+    const string = strings.reduce((u, b) => u.union(b.box), new THREE.Box3()).getCenter(new THREE.Vector3());
+    string[a] = at[a];
+    const up = new THREE.Vector3();
+    up[a] = 1;
+    return { at: at.toArray().map(r3), tip: up.toArray(), string: string.toArray().map(r3), len: r3(len) };
+  }
   const tip = new THREE.Vector3();
   tip[a] = 1;
   // Which end the names say is the handle: +1 the max end, −1 the min end, 0 they do not say.
@@ -123,7 +146,21 @@ export function grip(blocks) {
   const point = cut.clone();
   point[a] = s;
   tip[a] = handleAtMin ? 1 : -1;
-  return { at: point.toArray().map(r3), tip: tip.toArray(), len: r3(len), ...(!named && ratio < SURE ? { check: true } : {}) };
+  // The other hand: on towards the far end as the handle or haft allows, else behind the first.
+  let at2 = null;
+  if (len >= LONG) {
+    const dir = tip[a], zone = new THREE.Box3();
+    for (const b of blocks) if (HAFT.test(b.name) && !TIP.test(b.name)) zone.union(b.box);
+    const ahead = zone.isEmpty() ? len * 0.45 : (dir > 0 ? zone.max[a] - s : s - zone.min[a]) - 0.05;
+    const behind = zone.isEmpty() ? 0 : (dir > 0 ? s - zone.min[a] : zone.max[a] - s) - 0.03;
+    const d = ahead >= 0.12 ? Math.min(ahead, len > 1.2 ? POLE_APART : APART) : behind >= 0.08 ? -behind : 0.1;
+    at2 = point.clone();
+    at2[a] = s + dir * d;
+    const c = section(at2[a]).center;
+    // Along the same haft: a bent one is followed, a wide head beside it is not.
+    if (c && c.distanceTo(at2) < 0.06) at2.copy(c);
+  }
+  return { at: point.toArray().map(r3), tip: tip.toArray(), ...(at2 ? { at2: at2.toArray().map(r3) } : {}), len: r3(len), ...(!named && ratio < SURE ? { check: true } : {}) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -128,8 +128,8 @@ const BRASS = S(0xc09a48), BRASS2 = S(0xa07a34), IRON = S(0x3c4046);
 /** One tall leg of lapped brass plates from a hip to its iron spike. */
 function warlordLeg(c, H, K, A, foot, k = 1) {
   tube(c, 'leg core', IRON, [H, K, A, foot], [70 * k, 62 * k, 48 * k, 14 * k], { n: 7, crisp: true });
-  for (const [a, b, r0, r1, n] of [[H, K, 120, 84, 4], [K, A, 96, 60, 5]]) for (let i = 0; i < n; i++) { const p = V.mix(a, b, (i + .06) / n), q = V.mix(a, b, (i + .98) / n), r = (r0 + (r1 - r0) * i / n) * k; flesh(c, 'brass plate', i % 2 ? BRASS2 : BRASS, [[p, r * 1.12, r * 1.06], [q, r * .84, r * .8]], Math.abs(p[0] - q[0]) > Math.abs(p[2] - q[2]) ? [0, 0, 1] : [1, 0, 0], 8, { wrap: true }); }
-  ball(c, 'knee boss', BRASS, K, [130 * k, 130 * k, 130 * k], { bump: 0, n: 10 }); for (const o of [-1, 1]) turn(c, 'knee rivet', M.brass, [[o * 126 * k, 40 * k], [o * 144 * k, 26 * k]], { at: K, axis: 'x', n: 8 }); ball(c, 'ankle boss', IRON, A, [76 * k, 76 * k, 76 * k], { bump: 0, n: 8 });
+  for (const [a, b, r0, r1, n] of [[H, K, 120, 84, 4], [K, A, 96, 60, 5]]) for (let i = 0; i < n; i++) { const p = V.mix(a, b, (i + .06) / n), q = V.mix(a, b, (i + .98) / n), r = (r0 + (r1 - r0) * i / n) * k; flesh(c, 'leg plate', i % 2 ? BRASS2 : BRASS, [[p, r * 1.12, r * 1.06], [q, r * .84, r * .8]], Math.abs(p[0] - q[0]) > Math.abs(p[2] - q[2]) ? [0, 0, 1] : [1, 0, 0], 8, { wrap: true }); }
+  ball(c, 'knee boss', BRASS, K, [130 * k, 130 * k, 130 * k], { bump: 0, n: 10 }); for (const o of [-1, 1]) turn(c, 'knee rivet', M.brass, [[o * 126 * k, 40 * k], [o * 144 * k, 26 * k]], { at: K, axis: 'x', n: 8 }); ball(c, 'leg ankle', IRON, A, [76 * k, 76 * k, 76 * k], { bump: 0, n: 8 });
 }
 function warlord(c) {
   const Y = 1500;
@@ -157,12 +157,12 @@ function solid(c, name, ms, verts, faces) {
 /** An angular bipyramid-like gem lofted along a path: rings of n points with twist. */
 const gem = (c, name, ms, at, prof, n, twist = 0, sq = 1) => { for (let i = 1; i < prof.length; i++) loft(c, name, ms[i % ms.length], [prof[i - 1], prof[i]].map(([y, r], j) => oct(n, (a) => [at[0] + Math.cos(a + (i - 1 + j) * twist) * Math.max(r, .5), at[1] + y, at[2] + Math.sin(a + (i - 1 + j) * twist) * Math.max(r, .5) * sq])), { crisp: true }); };
 /** A jointless faceted leg: one skin along a path. */
-const facetLeg = (c, ms, pts, w, n = 4) => { const d = V.sub(pts.at(-1), pts[0]); flesh(c, 'faceted limb', ms[0], pts.map((p, i) => [p, w[i], w[i] * .8]), Math.abs(d[0]) > Math.abs(d[2]) ? [0, 0, 1] : [1, 0, 0], n); };
+const facetLeg = (c, ms, pts, w, n = 4) => { const d = V.sub(pts.at(-1), pts[0]); flesh(c, 'faceted leg', ms[0], pts.map((p, i) => [p, w[i], w[i] * .8]), Math.abs(d[0]) > Math.abs(d[2]) ? [0, 0, 1] : [1, 0, 0], n); };
 
 function trifacet(c) {
   const v = [0, 1, 2].map((i) => polar(-Math.PI / 2 + i * TAU / 3, 420, 420)); solid(c, 'quartz pyramid', [QUARTZ, Q2, Q3], [...v, [0, 980, 0]], [[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 1, 2]]);
   // At each lower corner a module of two legs, folded like shards of the same pyramid.
-  v.forEach((_, i) => { const a = -Math.PI / 2 + i * TAU / 3; solid(c, 'leg module', [Q2, Q3], [polar(a, 330, 400), polar(a, 560, 440), polar(a + .22, 440, 380), polar(a - .22, 440, 380), polar(a, 440, 520), polar(a, 440, 330)], [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [0, 2, 5], [2, 1, 5], [1, 3, 5], [3, 0, 5]]); both((q) => { const b = a + q * .42; facetLeg(c, [QUARTZ, Q2, Q3], [polar(a + q * .1, 460, 430), polar(b, 640, 640), polar(b + q * .1, 760, 260), polar(b + q * .12, 800, 0)], [34, 52, 34, 4], 4); }); });
+  v.forEach((_, i) => { const a = -Math.PI / 2 + i * TAU / 3; solid(c, 'corner module', [Q2, Q3], [polar(a, 330, 400), polar(a, 560, 440), polar(a + .22, 440, 380), polar(a - .22, 440, 380), polar(a, 440, 520), polar(a, 440, 330)], [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [0, 2, 5], [2, 1, 5], [1, 3, 5], [3, 0, 5]]); both((q) => { const b = a + q * .42; facetLeg(c, [QUARTZ, Q2, Q3], [polar(a + q * .1, 460, 430), polar(b, 640, 640), polar(b + q * .1, 760, 260), polar(b + q * .12, 800, 0)], [34, 52, 34, 4], 4); }); });
   moving(c, 'inner light', [0, 520, 0], { pulse: .2 }, () => turn(c, 'inner light', GL(0xf0f4ff), [[396, 10], [404, 60], [412, 10]], { n: 3 }));
 }
 function triakis(c) {
@@ -191,7 +191,7 @@ function apeirogon(c) {
 }
 function lune(c, H, out, k = 1) { // a crescent of burnished gold, its points up and down
   const pts = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return V.add(H, [out[0] * Math.sin(t * Math.PI) * 420 * k + out[0] * t * 330 * k, -H[1] * t ** 1.05, out[2] * Math.sin(t * Math.PI) * 420 * k + out[2] * t * 330 * k]); }), w = [30, 90, 140, 160, 150, 120, 86, 46, 6].map((v) => v * k);
-  flesh(c, 'gold lune', GOLD, pts.map((p, i) => [p, w[i] * .5, w[i]]), [-out[2], 0, out[0]], 6);
+  flesh(c, 'lune leg', GOLD, pts.map((p, i) => [p, w[i] * .5, w[i]]), [-out[2], 0, out[0]], 6);
 }
 function quadraphract(c) {
   const Y = 2100; for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * TAU / 4; lune(c, polar(a, 260, Y + 30), polar(a, 1), .92); }

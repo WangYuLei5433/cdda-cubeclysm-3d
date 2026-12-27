@@ -113,7 +113,7 @@ function riot(c) {
 /** Three searchlights on a pylon; also the flotilla one (monsters-strange-labyrinth.js brings its own flesh). */
 function searchlight(c) {
   const m = E(0x5c6656), h = 900;
-  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * TAU / 4, p = polar(a, 360, 40); tube(c, 'pylon leg', m, [p, polar(a, 120, 460), polar(a, 76, h)], [34, 30, 26], { n: 4, crisp: true }); turn(c, 'foot', M.dark, [[0, 80], [30, 74], [44, 40]], { at: [p[0], 0, p[2]], n: 8 }); const b = a + TAU / 4; for (const [r, y] of [[300, 180], [200, 330], [118, 470], [96, 640]]) rod(c, 'lattice', M.gray, polar(a, r, y), polar(b, r, y), 11, { n: 4 }); rod(c, 'diagonal', M.gray, polar(a, 300, 180), polar(b, 118, 470), 9, { n: 4 }); }
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * TAU / 4, p = polar(a, 360, 40); tube(c, 'pylon leg', m, [p, polar(a, 120, 460), polar(a, 76, h)], [34, 30, 26], { n: 4, crisp: true }); turn(c, 'foot pad', M.dark, [[0, 80], [30, 74], [44, 40]], { at: [p[0], 0, p[2]], n: 8 }); const b = a + TAU / 4; for (const [r, y] of [[300, 180], [200, 330], [118, 470], [96, 640]]) rod(c, 'lattice', M.gray, polar(a, r, y), polar(b, r, y), 11, { n: 4 }); rod(c, 'diagonal', M.gray, polar(a, 300, 180), polar(b, 118, 470), 9, { n: 4 }); }
   box(c, 'generator', E(0x4a5248), [-130, 60, -110, 130, 300, 130], { b: 14, F: [grooves(-100, 90, 100, 200, 8), spot(80, 260, 14, 0x5fd06a)], L: [panel(-80, 90, 100, 270)] });
   turn(c, 'slewing head', M.dark, [[h - 10, 120], [h + 40, 120], [h + 50, 70], [h + 90, 66]], { n: 12 });
   box(c, 'lamp beam', m, [-520, h + 70, -40, 520, h + 130, 60], { b: 10, F: [bolts([[-300, h + 100], [300, h + 100]], 10)] });
