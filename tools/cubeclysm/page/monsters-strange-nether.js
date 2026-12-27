@@ -109,7 +109,8 @@ function thing(c, r) {
   lump(c, 'amorphous mass', NIGHT, [0, 330, 0], [420, 340, 400], { axis: 'y', n: 16, rings: 9, bump: .2 }); lump(c, 'second mass', NIGHT, [160, 620, -60], [240, 230, 230], { bump: .2 });
   for (let i = 0; i < 17; i++) { const a = i * 2.4, up = r(), p = polar(a, 330, 160 + up * 480), d = [Math.cos(a), up * 1.1 - .2, Math.sin(a)]; moving(c, 'sprouting tentacle', p, { sway: .1, phase: i / 17 }, () => worm(c, 'sprouting tentacle', NIGHT, feeler(r, V.add(p, d, -60), d, 480 + r() * 420, { sag: .35, curl: .8, floor: 18 }), [74 - i * 1.6, 52, 34, 20, 4], { n: 7, k: 2 })); }
   // Those it has just shed keep crawling.
-  for (const [x, z, q] of [[-640, -420, .3], [560, -560, 2]]) worm(c, 'detached tentacle', NIGHT, [[x, 34, z], [x + Math.cos(q) * 130, 70, z + 90], [x + Math.cos(q) * 260, 36, z + 30], [x + Math.cos(q) * 370, 30, z + 130]], [30, 40, 30, 4], { n: 6 }); fx(c, 'drip', [160, 420, -260], { color: 0x16151c, size: 60, drop: 380, n: 2 });
+  // Two about to come off: pinched thin where they leave the body, the rest already crawling on the ground.
+  for (const [x, z, q] of [[-640, -420, .8], [560, -560, -.7]]) { const l = Math.hypot(x, z), u = [x / l, z / l], out = (d, s, y) => [u[0] * d - u[1] * s, y, u[1] * d + u[0] * s]; worm(c, 'detaching tentacle', NIGHT, [out(270, 0, 170), out(430, 0, 110), out(520, 0, 52), out(660, q * 60, 44), out(800, -q * 60, 38), out(960, q * 90, 14)], [64, 34, 13, 42, 32, 4], { n: 7 }); } fx(c, 'drip', [160, 420, -260], { color: 0x16151c, size: 60, drop: 380, n: 2 });
 }
 function yugg(c, r) {
   const h = hide(0xd8cdb8, [segs(20, .68), strip(.7, 1, 0xd8a89c), blots(8, 0xb8a688, { size: .05, a: .5 }), vessels(6, 0xb87a78), wet(34)]), dirt = hide(0x5a4632, [blots(20, [0x3e3022, 0x77603f], { size: .05 })]);

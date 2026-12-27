@@ -137,7 +137,7 @@
     "limbs": [{ "kind": "leg", "side": -1, "at": [x, y, z], "ranges": [[网格, 起始顶点, 顶点数]], "order": 0 }] } }
 ```
 
-- `kind`：`leg` `arm` `wing` `fin` `tail` `head` `jaw` `antenna` `segment` `rotor` `wheel`。`side`：−1 左、1 右、0 中间。`at`：关节位置。
+- `kind`：`leg` `arm` `wing` `fin` `tail` `head` `jaw` `antenna` `segment` `rotor` `wheel` `stalk`（根部固定、自己摆的短茎）`vine`（两头都固定的藤，`axis` 是从 `at` 指向另一头的单位向量）`ground`（脚下的水滩、泥堆，不随身体转动或翻倒）。`side`：−1 左、1 右、0 中间。`at`：关节位置。
 - `order`：第几对腿（0 是最前）；`parent`：挂在哪个部件上（下颌挂在头上）；`splay`：向两侧伸的腿（昆虫）；`folded`：收拢的翅膀。
 - 只碰着肢体、不碰身体的小件（爪子、角尖、眼珠）自动归到那个肢体；其余没被认领的方块算身体。只有一条腿时，同时有 `thigh` 和 `foot` 才算（单腿跳）。放在 `moving()` 里的方块自己有动画，不参与。一个部件都没有的怪物不写进文件，整块移动。
 
@@ -150,6 +150,8 @@
 | 头 | `head` `neck` `skull` `muzzle`；贴着头的眼、耳、角、牙、喙会自动归进来 |
 | 下颌 | 往下张的以 `lower-jaw`、`lower-bill`、`lower-beak`、`dropped jaw` 开头，几个头各有各的；向两侧张的写 `mandible` |
 | 尾巴 | `tail` |
+| 短茎、藤 | 名字正好是 `polyp stalk`、`tangled vine` |
+| 地上的东西 | 名字正好是 `acid-pool` `slime-pool` `slime-puddle` `slime-trail` `mud` `earth` `clod` `rubble` `broken ground` 等，全表见 `rigs.mjs` 的 `GROUND` |
 
 ```bash
 node tools/cubeclysm/rigs.mjs --only mon_dog,mon_crow     # 只重算这几个，其余保留

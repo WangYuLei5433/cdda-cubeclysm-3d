@@ -8,7 +8,9 @@
 //   { "<monster id>": { meshes: [vertices of each merged mesh, in node order], size: [x, y, z],
 //       limbs: [{ kind, side, at: [x, y, z], ranges: [[mesh, first vertex, count], …], parent?, order?, splay? }] } }
 // in the model's own coordinates (metres, front −Z).
-//   kind    leg, arm, wing, fin, tail, head, jaw, antenna, segment, rotor, wheel
+//   kind    leg, arm, wing, fin, tail, head, jaw, antenna, segment, rotor, wheel, stalk (sways on its
+//           root), vine (rooted at both ends: `axis`, the unit vector from `at` to its other end),
+//           ground (a puddle or broken earth under it: stays flat while the body turns or falls)
 //   side    −1 left (−X), 1 right, 0 middle
 //   at      the joint: where it turns
 //   parent  index of the limb it hangs on (a jaw or antenna on the head), else the body
@@ -107,7 +109,9 @@ async function readParts(ids) {
 const word = (w) => new RegExp(`(^|[-_ ])(${w})s?($|[-_ ])`);
 const has = (re) => (b) => re.test(b.word);
 /** What a block is, by its name (digits and the recipe's true / false dropped). The first that fits. */
-const NOT_LIMB = /antler|armou?r(ed)?[-_ ](body|harness|plate)|handguard|handle|handlebar|spiderling|egg|tail-leg|loop|charging|cooling|(^|[-_ ])(wing-(case|bud|pad|stump|cover|sleeve)|fly-wing|slewing)|gun|cannon|foot (screw|pad|frill)|bot foot|odd leg|tibia-spine|landing|bipod|motor foot|bed leg|bulbous|root (?!leg|toe)|pylon|casting|ominous|lashing|growth|limb rod|under the skin|shining|fur[- ]lash/;
+const NOT_LIMB = /antler|armou?r(ed)?[-_ ](body|harness|plate)|handguard|handle|handlebar|spiderling|egg|tail-leg|loop|charging|cooling|(^|[-_ ])(wing-(case|bud|pad|stump|cover|sleeve)|fly-wing|slewing)|gun|cannon|foot (screw|pad|frill)|bot foot|odd leg|tibia-spine|landing|bipod|motor foot|bed leg|^table[- ]|bulbous|root (?!leg|toe)|pylon|casting|ominous|lashing|growth|limb rod|under the skin|shining|fur[- ]lash/;
+/** What lies on the ground under or beside it. */
+const GROUND = /^(acid|goo|slime|oil|sludge|mouth|rear)-pool$|^slime-(puddle|trail)$|^(mud|dropped-egg|earth|clod|acid-bubble|broken ground|smouldering stain|rubble)$/;
 const KINDS = [
   ['jaw', /^(angular-)?lower[- ](jaw|bill|beak)|^jaw$|^gular-jaw|^jaw-(left|right)|^(rounded-|side-|spade-|left-|right-)?mandible|^dropped jaw|^beak-low|^cutter-jaw|^caliper-jaw|^gnawing-jaw|^sickle-jaw/],
   ['antenna', /(^|-)(antenna(?!( array|-mast| tail))|feeler)|barbel/],
@@ -118,11 +122,13 @@ const KINDS = [
   ['arm', /(^|[-_ ])(arm|upper arm|forearm|finger|thumb|palm|tentacle|coxa|femur|sickle|pincer|pick-claw|shovel|digging claw|massive claw)($|[-_ ])/],
   ['rotor', /^rotor (blur|hub)|propeller/],
   ['wheel', /(^| )(drive|road|traction)? ?wheel$/],
+  ['stalk', /^polyp stalk$/],
+  ['vine', /^tangled vine$/],
   ['segment', /^(segment|grub-segment|pustulesegment|abdomen|body-part)$/],
   ['head', /(^|[-_ ])(head|neck|skull|face|muzzle|snout|nose)($|[-_ ])/],
 ];
 /** Small things that go with the head when they are on it. */
-const ON_HEAD = /eye|pupil|glint|ear|whisker|horn|antler|tusk|tooth|teeth|fang|beak|bill|jaw|mouth|maw|nostril|crest|comb|wattle|beard|brow|tongue|palp|forehead|cheek|mane|ruff|blaze|mask|socket|crown|bib|blue-orb|bell|nose|chin|glow/;
+const ON_HEAD = /eye|pupil|glint|(?<![a-z])ear|whisker|horn|antler|tusk|tooth|teeth|fang|beak|bill|jaw|mouth|maw|nostril|crest|comb|wattle|beard|brow|tongue|palp|forehead|cheek|mane|ruff|blaze|mask|socket|crown|bib|blue-orb|bell(?!y)|^shear$|^needle$|^spear(-barb)?$|nose|chin|glow/;
 const CORE_LEG = /leg|thigh|shin|foreleg|haunch/, CORE_ARM = /arm|femur|coxa|sickle|tentacle/;
 /** Legs set round a middle, one block each: a triffid's roots, a tripod. */
 const ROUND = /^(root leg|leg core|faceted leg|lune leg)$/;
@@ -209,7 +215,7 @@ export function rigOf(parts, meshes) {
   if (!blocks.length) return null;
   const all = union(blocks);
   const size = Math.max(span(all, 0), span(all, 1), span(all, 2));
-  const kindOf = (b) => (NOT_LIMB.test(b.word) ? null : KINDS.find(([, re]) => re.test(b.word))?.[0] ?? null);
+  const kindOf = (b) => (GROUND.test(b.word) ? 'ground' : NOT_LIMB.test(b.word) ? null : KINDS.find(([, re]) => re.test(b.word))?.[0] ?? null);
   const by = {};
   for (const b of blocks) (by[kindOf(b) ?? 'body'] ??= []).push(b);
   const used = new Set();
@@ -225,6 +231,7 @@ export function rigOf(parts, meshes) {
   const rest = () => blocks.filter((b) => !used.has(b));
   const trunk = union((by.body ?? []).length ? by.body : blocks);
 
+  if (by.ground) add('ground', { blocks: by.ground }, [mid(trunk, 0), all.min[1], mid(trunk, 2)]);
   // Legs, in pairs from the front.
   if (by.leg) {
     const legs = limbsOf(by.leg, CORE_LEG, size).filter((l) => l.blocks.some((b) => !TRIM.test(b.word)) && l.blocks.length);
@@ -297,7 +304,7 @@ export function rigOf(parts, meshes) {
       const mine = [...by.head, ...rest().filter((b) => !by.head.includes(b) && kindOf(b) !== 'jaw' && kindOf(b) !== 'antenna' && ON_HEAD.test(b.word) && near(b, box) < reach && Math.max(span(b, 0), span(b, 1), span(b, 2)) < size * 0.6)];
       // Antlers: beam, then palm, then tines, each on the one before.
       for (let more = true; more;) {
-        const next = rest().filter((b) => !mine.includes(b) && /antler|horn|ear|tusk|tooth|beak|tongue/.test(b.word) && mine.some((m) => near(b, m) < size * 0.004));
+        const next = rest().filter((b) => !mine.includes(b) && /antler|horn|(?<![a-z])ear|tusk|tooth|beak|tongue/.test(b.word) && mine.some((m) => near(b, m) < size * 0.004));
         mine.push(...next);
         more = next.length > 0;
       }
@@ -338,6 +345,19 @@ export function rigOf(parts, meshes) {
     const rings = by.segment.filter((b) => !used.has(b)).sort((a, b) => mid(a, 2) - mid(b, 2));
     if (span(union(rings), 2) > size * 0.35) rings.forEach((b, order) => add('segment', { side: 0, blocks: [b] }, [mid(b, 0), mid(b, 1), b.min[2]], { order }));
   }
+  (by.stalk ?? []).forEach((b, order) => {
+    const c = [mid(trunk, 0), mid(trunk, 1), mid(trunk, 2)];
+    // The mouth at its tip was drawn right after it.
+    const tip = [];
+    for (const n of blocks.slice(blocks.indexOf(b) + 1)) { if (!/^(lip|throat|polyp cilia)/.test(n.word) || near(n, b) > size * 0.01) break; tip.push(n); }
+    add('stalk', { side: 0, blocks: [b, ...tip] }, jointAt({ blocks: [b] }, meshes, (p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])), { order });
+  });
+  (by.vine ?? []).forEach((b, order) => {
+    // Lofted from one end to the other: its first and last vertices are its ends.
+    const end = (from) => [0, 1, 2].map((c) => { let s = 0; for (let k = 0; k < 6; k++) s += meshes[b.mesh][(from + k) * 3 + c]; return s / 6; });
+    const a = end(b.first), z = end(b.first + b.count - 6), l = Math.hypot(...a.map((v, c) => z[c] - v));
+    add('vine', { side: 0, blocks: [b] }, a, { order, axis: a.map((v, c) => r4((z[c] - v) / l)) });
+  });
   for (const kind of ['rotor', 'wheel']) {
     if (!by[kind]) continue;
     const groups = [];
@@ -371,7 +391,7 @@ export function rigOf(parts, meshes) {
       more = false;
       for (const b of left) {
         if (used.has(b) || body.has(b)) continue;
-        const [l, d] = limbs.map((o) => [o, Math.min(...o.blocks.map((c) => near(b, c)))]).sort((p, q) => p[1] - q[1])[0];
+        const [l, d] = limbs.map((o) => [o, Math.min(...o.blocks.map((c) => near(b, c))) + (o.kind === 'ground' ? touch * 0.01 : 0)]).sort((p, q) => p[1] - q[1])[0];
         if (d <= touch) { l.blocks.push(b); used.add(b); more = true; }
       }
     }
@@ -384,7 +404,7 @@ export function rigOf(parts, meshes) {
       if (last && last[0] === b.mesh && last[1] + last[2] === b.first) last[2] += b.count;
       else ranges.push([b.mesh, b.first, b.count]);
     }
-    return { kind: l.kind, side: l.side, at: l.at, ranges, ...(l.on ? { parent: limbs.indexOf(l.on) } : {}), ...(l.order !== undefined ? { order: l.order } : {}), ...(l.splay ? { splay: true } : {}), ...(l.folded ? { folded: true } : {}) };
+    return { kind: l.kind, side: l.side, at: l.at, ranges, ...(l.on ? { parent: limbs.indexOf(l.on) } : {}), ...(l.order !== undefined ? { order: l.order } : {}), ...(l.splay ? { splay: true } : {}), ...(l.folded ? { folded: true } : {}), ...(l.axis ? { axis: l.axis } : {}) };
   });
   return { meshes: meshes.map((m) => m.length / 3), size: [0, 1, 2].map((i) => r4(span(all, i))), limbs: made };
 }

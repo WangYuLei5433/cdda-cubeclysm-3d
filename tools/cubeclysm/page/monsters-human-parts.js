@@ -81,7 +81,9 @@ Object.assign(GEAR, {
     const { b, body, legH, torsoTop, recipe, fx } = H, r = rng(`${recipe.id}|aura`), w = b.torsoW / 2, d = b.torsoD / 2; H.wisps ??= [];
     const K = (ctx, x, y, ww, h) => { fill(ctx, x, y, ww, h, 0x121016); fill(ctx, x, y + h * 0.6, ww, h * 0.4, 0x2a2430); };
     for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, p = V(s * w * (0.35 + r() * 0.75), legH + b.torsoH * (0.35 + r() * 0.66), d + 0.03), n = fx.node(body, 'aura', p), l = 0.16 + r() * 0.2; chain(H, n, 'aura', [V(0, 0, 0), V(s * 0.06, l * 0.5, 0.05), V(s * (0.03 + r() * 0.08), l, 0.08)], 0.028, 0.003, K, { haze: false }); H.wisps.push(n); }
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; stick(H, body, 'aura-pool', V(Math.cos(a) * 0.08, 0.012, Math.sin(a) * 0.08), V(Math.cos(a) * (0.34 + r() * 0.16), 0.008, Math.sin(a) * (0.34 + r() * 0.16)), 0.055, 0.006, PLAIN(0x141218)); }
+    // The pool is no part of the body: it does not fall over with it.
+    const pool = fx.node(body, 'aura', V(0, 0, 0));
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; stick(H, pool, 'aura-pool', V(Math.cos(a) * 0.08, 0.012, Math.sin(a) * 0.08), V(Math.cos(a) * (0.34 + r() * 0.16), 0.008, Math.sin(a) * (0.34 + r() * 0.16)), 0.055, 0.006, PLAIN(0x141218)); }
     void torsoTop;
   },
   /** Starved: ribs, collar bones and hip bones standing out under the skin, a sunken belly. */
