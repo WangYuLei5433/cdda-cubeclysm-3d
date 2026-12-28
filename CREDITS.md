@@ -13,3 +13,20 @@
 - Monster names, descriptions and sizes come from the
   [Cataclysm: Dark Days Ahead](https://github.com/CleverRaven/Cataclysm-DDA) data (CC BY-SA 3.0).
 
+## Combat motions
+
+*Universal Animation Library 1 and 2 (Standard) by Quaternius, CC0 1.0.*
+
+- File: `models/cubeclysm/animations/combat_motions.json`: chosen clips carried over to the
+  Cubeclysm joints by `tools/cubeclysm/motions.mjs`.
+- Sources: <https://opengameart.org/content/universal-animation-library>,
+  <https://opengameart.org/content/universal-animation-library-2>.
+
+## Hands
+
+*Universal Base Characters (Standard) by Quaternius, CC0 1.0.*
+
+- File: `models/cubeclysm/hands.json`: the hands of its two bodies, simplified, in set poses worked out by
+  `tools/cubeclysm/hands.mjs` (the fist is the Universal Animation Library's).
+- Source: <https://quaternius.itch.io/universal-base-characters>.
+- The tool measures distances with [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (MIT), not shipped.

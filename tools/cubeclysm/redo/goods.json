@@ -609,6 +609,8 @@
   "waterproof_gunmod": "认不出",
   "makeshift_dominoes": "认不出",
   "xedra_microphone": "认不出",
-  "skewer_bone": "认不出"
+  "skewer_bone": "认不出",
+  "toolbox_empty": "用户：像手提箱，看不出是工具箱",
+  "toolbox_workshop_empty": "用户：像手提箱，看不出是工具箱"
  }
 }

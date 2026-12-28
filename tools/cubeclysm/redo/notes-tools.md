@@ -9,3 +9,4 @@
 - `UPS_off` 与 `UPS_OFF` 只差大小写，文件名用 `UPS_off_catalog`；redo.mjs 不能单独构建它，要用 `build.mjs --only UPS_off_catalog` 再 `bind.mjs --only UPS_off_catalog`。
 - 疑问：`beckoning_stone`、`calming_stone`、`escape_stone`、`unstable_rift` 官方描述只有触感，外形按名称和用途自行设计。
 - 疑问：`inflatable_dragon`、`tarp_raincatcher` 的颜色（红、黄）取自官方颜色字段，描述没有写颜色。
+- 手工具（锤、扳手、钳、螺丝刀、手电筒、锯、撬棍、工具组）统一在 `redo-tools-hand.js`：`loft`（按截面渐变的弯条，做羊角、钳柄、撬爪）、`grain`（顺着柄走的木纹；`woodP` 用在圆柄上会变成竹节）、`lens`（手电筒的反光碗和点亮的镜面）。

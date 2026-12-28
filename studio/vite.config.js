@@ -3,11 +3,12 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { editorPlugin } from './tools/editor/vite-plugin.mjs';
+import { rangePlugin } from './tools/range-plugin.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  plugins: [editorPlugin({ root: ROOT })],
+  plugins: [editorPlugin({ root: ROOT }), rangePlugin({ root: ROOT })],
   optimizeDeps: {
     include: [
       'three',

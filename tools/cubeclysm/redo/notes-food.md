@@ -10,4 +10,4 @@
 - `nl_flesh_powerbox` 保留旧模型：官方描述就是“完美的立方体”。
 - `pea_pods` 官方描述写的是切碎的羽衣甘蓝，和名字矛盾，按豆荚画。
 - grass、nectar、small_plant、underbrush、camp_meal_* 是占位或虫子食物，按字面画；调试物品带光环。
-- 旧的 freeze_dried_*（`food-items.js`）从正面看印字是倒的，没有重画。
+- 旧配方（`common-loot-kit.js` 的 `top()`）印在顶面的字从正面看是倒的，由 `page/reading-side.js` 在烘焙前转正，配方本身不用改。

@@ -14,6 +14,7 @@
 |---|---|
 | 单位 | 1 单位 = 1 格 = 1 米 |
 | 坐标轴 | +Y 向上，脸朝 −Z（北）。工作室的「正面」相机看向 +Z，所以在那里看到的是背面，这是正常的。 |
+| 顶面的字 | 平放物品顶面的字从正面（−Z）读，字头朝 +Z。`gap-items-kit.js` 的 `decal('top')` 就是这样；旧的 `common-loot-kit.js` `top()` 和方块顶面方向相反，用到时把方块名或 id 加进 `page/reading-side.js`。 |
 | 原点 | 脚底中心，立在 y = 0。四足时手脚都着地，拖地的部件也要触地，误差在几厘米以内。 |
 | 文件 | 每个模型一个 `.glb`（glTF 2.0，不压缩），按 CDDA id 命名；旁边放一张 4 倍放大的贴图集 `.png`，方便重绘。 |
 | 贴图 | 每个模型一张贴图集，最近邻采样，不烘焙光照或阴影。脸部用 128 px 的画布，身体约 160 px/米。 |
@@ -130,6 +131,12 @@
 | `one` | 其余 | 前上方（约 57°） |
 
 重新推算：`node tools/cubeclysm/grips.mjs`（没有 `--only`，几秒算完全部；换了物品模型后跑一次）。结果不对时改 `grip-overrides.json` 再跑，不要直接改 `grips.json`。
+
+**怎么拿**（`way`）：立着放的瓶、罐、杯正着握瓶身（`stand`），侧面有把手的握把手（`ear`），扁平的书和板子捏边（`flat`）；其余按握柄处理。
+
+**战斗动作**：`models/cubeclysm/animations/combat_motions.json`（`meshset.json` 头部的 `combatMotions`）由 `tools/cubeclysm/motions.mjs` 从开源动作库换算；怎么用它在游戏仓库的 `src/render/combat/`，靶场和游戏共用。
+
+**人手**：`models/cubeclysm/hands.json`（`meshset.json` 头部的 `hands`）是 Quaternius 的人手网格，四指和拇指各有一套固定手型，每件物品记着用哪一个、在手里的位置和角度，游戏只查表。由 `tools/cubeclysm/hands.mjs` 离线算出（逐关节合拢到接触为止）。换了物品模型、改了握点后要重跑：先带几个物品 id 看小样，再跑全量（满线程约 4 分钟）。用法见文件开头。
 
 ### 非人形怪物的部件
 

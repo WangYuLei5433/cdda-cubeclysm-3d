@@ -1,6 +1,6 @@
 // Rooms: tables, cabinets, beds, baths, chests. See furniture-draw.js.
-import { M, bend, board, box, cloth, corners, cuts, drum, each, enamel, flat, gap, glass, glow, grooves, leather, line, loft, panel, patch, pillow, plastic, rect, ringY, rng, rod, run, shatter, sheet, slab, span, spot, stain, steel, stone, text, tint, tube, turn, within, wood } from './furniture-draw.js';
-import { apron, books, carcass, castor, cup, feet, front, headrest, hinge, hollow, knob, leaf, legs4, mattress, pull, rivets, tap, topText } from './furniture-parts.js';
+import { M, bend, board, box, cloth, corners, cuts, drum, each, enamel, flat, gap, glass, glow, grooves, leather, line, loft, opening, panel, patch, pillow, plastic, rect, ringY, rng, rod, run, shatter, sheet, slab, span, spot, stain, steel, stone, text, tint, tube, turn, within, wood } from './furniture-draw.js';
+import { apron, books, carcass, castor, cup, drawer, feet, front, headrest, hinge, hollow, knob, leaf, legs4, mattress, pull, rivets, tap, topText, tub } from './furniture-parts.js';
 
 const boards = (m, n) => ({ ...m, board: n });
 
@@ -41,8 +41,13 @@ export function counter(p) {
 }
 const stoneTop = (c, m = 0xc9c6bd) => box(c, 'stone top', stone(m), [-500, 862, -310, 500, 899, 310], { b: 7 });
 export function cupboard(p) {
-  const c = board(p), m = enamel(0x3d5a78), f = -275; carcass(c, m, -500, f, 500, 310, 863); stoneTop(c); box(c, 'splash lip', stone(0xc9c6bd), [-500, 899, 290, 500, 925 - 26, 310], { b: 0 });
-  for (const s of [-1, 1]) { front(c, m, Math.min(s * 8, s * 488), 742, Math.max(s * 8, s * 488), 850, f, { F: [panel(Math.min(s * 40, s * 456), 768, Math.max(s * 40, s * 456), 826)] }); cup(c, M.brass, s * 248, 796, f - 18); leaf(c, m, Math.min(s * 5, s * 488), 92, Math.max(s * 5, s * 488), 730, f); knob(c, M.brass, s * 36, 640, f - 20); }
+  const c = board(p), m = enamel(0x3d5a78), f = -275; box(c, 'toe kick', tint(m, .45), [-492, 0, f + 50, 492, 82, 302], { b: 0, skip: 'TDB' });
+  hollow(c, m, -500, 80, f, 500, 742, 310, { shelves: [420], inner: M.birch, shelf: M.birch, back: tint(M.birch, .8), name: 'cupboard' }); box(c, 'drawer case', m, [-500, 740, f, 500, 863, 310], { b: 4 });
+  stoneTop(c); box(c, 'splash lip', stone(0xc9c6bd), [-500, 899, 290, 500, 925 - 26, 310], { b: 0 });
+  for (const s of [-1, 1]) {
+    front(c, m, Math.min(s * 8, s * 488), 742, Math.max(s * 8, s * 488), 850, f, { F: [panel(Math.min(s * 40, s * 456), 768, Math.max(s * 40, s * 456), 826)] }); cup(c, M.brass, s * 248, 796, f - 18);
+    opening(c, s < 0 ? 'left' : 'right', [s * 488, 0, f - 10], { turn: -s * 1.75 }, () => { leaf(c, m, Math.min(s * 5, s * 488), 92, Math.max(s * 5, s * 488), 730, f, { back: true }); knob(c, M.brass, s * 36, 640, f - 20); if (s < 0) box(c, 'door stop', tint(m, .45), [-20, 94, f, 12, 728, f + 8], { b: 0 }); });
+  }
 }
 export function sink(p) {
   const c = board(p), m = enamel(0xc9cbc2), f = -275; carcass(c, m, -500, f, 500, 310, 700); box(c, 'side', m, [-500, 698, f, -476, 863, 310], { b: 2 }); box(c, 'side', m, [476, 698, f, 500, 863, 310], { b: 2 }); box(c, 'back', m, [-476, 698, 292, 476, 863, 310], { b: 2 });
@@ -127,15 +132,19 @@ export function trashcan(p) {
   pillow(c, 'bag edge', flat(0x24262a), [-160, 484, -170, 160, 500, 170], { r: 30, puff: 2, k: 2 });
 }
 export function dresser(p) {
-  const c = board(p), m = wood(0x7b5030), f = -245; carcass(c, tint(m, .82), -410, f, 410, 262, 1240, { kick: 0, y: 95 }); box(c, 'top', m, [-420, 1240, -265, 420, 1279, 265], { b: 10 });
+  const c = board(p), m = wood(0x7b5030), f = -245, d = tint(m, .82); hollow(c, d, -410, 95, f, 410, 1240, 262, { inner: tint(m, .45), back: tint(m, .4), shelves: [], name: 'carcass' }); box(c, 'top', m, [-420, 1240, -265, 420, 1279, 265], { b: 10 });
   slab(c, 'plinth', tint(m, .9), 'z', [[-416, 0], [-416, 112], [416, 112], [416, 0], [330, 0, 10], [290, 55, 40], [-290, 55, 40], [-330, 0, 10]], f - 8, f + 14); for (const x of [-1, 1]) box(c, 'side plinth', tint(m, .9), [x * 405 - 11, 0, f + 10, x * 405 + 11, 112, 262]);
-  let y = 122; for (const h of [250, 235, 215, 190]) { front(c, m, -388, y, 388, y + h - 12, f, { F: [panel(-362, y + 26, 362, y + h - 38)] }); for (const x of [-220, 220]) knob(c, M.brass, x, y + h / 2 - 6, f - 18, 16); y += h; }
+  let y = 122;
+  // Pulled out like stairs, so that one sees into each.
+  [250, 235, 215, 190].forEach((h, i) => { const q = y, out = [0, 520, 350, 180][i], marks = { F: [panel(-362, q + 26, 362, q + h - 38)] }, knobs = () => { for (const x of [-220, 220]) knob(c, M.brass, x, q + h / 2 - 6, f - 18, 16); };
+    if (out) drawer(c, `drawer${i}`, m, [-388, q, 388, q + h - 12], f, 480, out, marks, knobs); else { front(c, m, -388, q, 388, q + h - 12, f, marks); knobs(); } y += h; });
+  box(c, 'centre post', d, [-14, y, f + 1, 14, 1228, f + 16], { b: 0 });
   for (const x of [-1, 1]) { front(c, m, Math.min(x * 6, x * 388), y, Math.max(x * 6, x * 388), 1228, f, { F: [panel(Math.min(x * 30, x * 364), y + 24, Math.max(x * 30, x * 364), 1204)] }); knob(c, M.brass, x * 197, (y + 1228) / 2, f - 18, 14); }
 }
 export function wardrobe(p) {
-  const c = board(p), m = wood(0x63402a), f = -278, d = tint(m, .85); carcass(c, d, -488, f, 488, 300, 1790, { kick: 0, y: 70 }); slab(c, 'plinth', m, 'z', [[-496, 0], [-496, 300], [496, 300], [496, 0], [420, 0, 10], [390, 60, 30], [-390, 60, 30], [-420, 0, 10]], f - 10, f + 6); box(c, 'side plinth', m, [-498, 0, f, -476, 90, 302]); box(c, 'side plinth', m, [476, 0, f, 498, 90, 302]);
+  const c = board(p), m = wood(0x63402a), f = -278, d = tint(m, .85); box(c, 'drawer case', d, [-488, 70, f, 488, 302, 300], { b: 4 }); hollow(c, d, -488, 300, f, 488, 1790, 300, { t: 26, inner: tint(m, 1.1), shelf: tint(m, 1.15), back: tint(m, .8), shelves: [700, 1060, 1400], name: 'wardrobe' }); slab(c, 'plinth', m, 'z', [[-496, 0], [-496, 300], [496, 300], [496, 0], [420, 0, 10], [390, 60, 30], [-390, 60, 30], [-420, 0, 10]], f - 10, f + 6); box(c, 'side plinth', m, [-498, 0, f, -476, 90, 302]); box(c, 'side plinth', m, [476, 0, f, 498, 90, 302]);
   slab(c, 'cornice', m, 'x', [[-305, 1850], [-305, 1822], [-290, 1808], [-284, 1780], [302, 1780], [302, 1850]], -500, 500, { b: 5 });
-  for (const s of [-1, 1]) { const a = Math.min(s * 5, s * 470), b = Math.max(s * 5, s * 470); leaf(c, m, a, 312, b, 1775, f, { t: 24, f: 72 }); box(c, 'lock rail', m, [a + 40, 985, f - 24, b - 40, 1060, f - 4], { b: 4, skip: 'B' }); knob(c, M.brass, s * 42, 1022, f - 24, 15); for (const y of [420, 1660]) hinge(c, s * 474, y, f - 6); front(c, m, a, 90, b, 288, f - 10, { F: [panel(a + 30, 116, b - 30, 262)] }); cup(c, M.brass, s * 238, 192, f - 28, 100); }
+  for (const s of [-1, 1]) { const a = Math.min(s * 5, s * 470), b = Math.max(s * 5, s * 470); opening(c, s < 0 ? 'left' : 'right', [s * 470, 0, f - 12], { turn: -s * 1.9 }, () => { leaf(c, m, a, 312, b, 1775, f, { t: 24, f: 72, back: true }); box(c, 'lock rail', m, [a + 40, 985, f - 24, b - 40, 1060, f - 4], { b: 4 }); knob(c, M.brass, s * 42, 1022, f - 24, 15); if (s < 0) box(c, 'door stop', tint(m, .45), [-20, 316, f, 12, 1770, f + 8], { b: 0 }); }); for (const y of [420, 1660]) hinge(c, s * 474, y, f - 6); front(c, m, a, 90, b, 288, f - 10, { F: [panel(a + 30, 116, b - 30, 262)] }); cup(c, M.brass, s * 238, 192, f - 28, 100); }
 }
 export function entertainment(p) {
   const c = board(p), m = wood(0x5d3d28), f = -250, r = rng('ec'); hollow(c, m, -500, 500, f + 30, 500, 1780, 270, { shelves: [1130, 1440], shelf: tint(m, 1.1) }); box(c, 'crown', m, [-500, 1770, f + 10, 500, 1799, 270], { b: 8 });
@@ -177,14 +186,15 @@ export function coffin(p, s) {
   for (const q of [-1, 1]) for (const z of [-300, -40]) { const x = q * (205 + (z + 495) * .23); tube(c, 'handle', M.brass, bend([[x - q * 14, 270, z - 65], [x + q * 20, 262, z - 65], [x + q * 20 + q * 28, 262, z + 65], [x + q * 14, 270, z + 65]], 14, 2), 8); }
 }
 export function chest(p) {
-  const c = board(p), m = boards(wood(0x7a4f2d), 105), i = M.dark, D = 270, W = 405; box(c, 'body', m, [-W, 30, -D, W, 400, D], { b: 6 }); box(c, 'base', tint(m, .7), [-W - 8, 0, -D - 8, W + 8, 60, D + 8], { b: 8 });
-  const arch = (r, y0) => Array.from({ length: 9 }, (_, k) => { const a = Math.PI * (1 - k / 8); return [Math.cos(a) * r, y0 + Math.sin(a) * r * .72]; }); slab(c, 'barrel lid', m, 'x', [...arch(D + 4, 430), [D + 4, 406], [-D - 4, 406]], -W, W, { b: 6 });
-  for (const x of [-300, 0, 300]) { slab(c, 'lid band', i, 'x', [...arch(D + 13, 430), [D + 13, 404], [-D - 13, 404]], x - 26, x + 26, { b: 4 }); if (x) for (const z of [-1, 1]) box(c, 'body band', i, [x - 26, 34, z * (D + 5) - 6, x + 26, 400, z * (D + 5) + 6], { b: 2, [z < 0 ? 'F' : 'B']: [rivets([90, 200, 320].map((y) => [x, y]), 9)] }); }
-  box(c, 'lock plate', M.brass, [-52, 290, -D - 14, 52, 400, -D], { b: 4, F: [spot(0, 350, 11, .25), rect(-4, 318, 4, 350, .25)] }); slab(c, 'hasp', M.brass, 'z', [[-26, 372], [26, 372], [30, 470, 6], [-30, 470, 6]], -D - 24, -D - 12, { b: 3 }); for (const x of [-1, 1]) { tube(c, 'handle', i, bend([[x * W, 270, -80], [x * (W + 34), 255, -80], [x * (W + 34), 255, 80], [x * W, 270, 80]], 24), 10); }
+  const c = board(p), m = boards(wood(0x7a4f2d), 105), i = M.dark, D = 270, W = 405; tub(c, 'body', m, [-W, 30, -D, W, 400, D], { t: 32, floor: 235 }); box(c, 'base', tint(m, .7), [-W - 8, 0, -D - 8, W + 8, 60, D + 8], { b: 8 });
+  const lid = (draw) => opening(c, 'lid', [0, 402, D], { axis: 'x', turn: 1.6 }, draw);
+  const arch = (r, y0) => Array.from({ length: 9 }, (_, k) => { const a = Math.PI * (1 - k / 8); return [Math.cos(a) * r, y0 + Math.sin(a) * r * .72]; }); lid(() => { slab(c, 'barrel lid', m, 'x', [...arch(D + 4, 430), [D + 4, 406], [-D - 4, 406]], -W, W, { b: 6, D: [rect(-W + 30, -D + 26, W - 30, D - 26, .6)] }); });
+  const lid2 = []; for (const x of [-300, 0, 300]) { lid2.push(x); if (x) for (const z of [-1, 1]) box(c, 'body band', i, [x - 26, 34, z * (D + 5) - 6, x + 26, 400, z * (D + 5) + 6], { b: 2, [z < 0 ? 'F' : 'B']: [rivets([90, 200, 320].map((y) => [x, y]), 9)] }); }
+  box(c, 'lock plate', M.brass, [-52, 290, -D - 14, 52, 400, -D], { b: 4, F: [spot(0, 350, 11, .25), rect(-4, 318, 4, 350, .25)] }); opening(c, 'bands', [0, 402, D], { axis: 'x', turn: 1.6 }, () => { for (const x of lid2) slab(c, 'lid band', i, 'x', [...arch(D + 13, 430), [D + 13, 404], [-D - 13, 404]], x - 26, x + 26, { b: 4 }); slab(c, 'hasp', M.brass, 'z', [[-26, 372], [26, 372], [30, 470, 6], [-30, 470, 6]], -D - 24, -D - 12, { b: 3 }); }); for (const x of [-1, 1]) { tube(c, 'handle', i, bend([[x * W, 270, -80], [x * (W + 34), 255, -80], [x * (W + 34), 255, 80], [x * W, 270, 80]], 24), 10); }
 }
 export function footLocker(p, s) {
-  const c = board(p), m = s.m, W = 297, D = 204, t = M.gray; box(c, 'body', m, [-W + 4, 0, -D + 4, W - 4, 222, D - 4], { b: 7, all: [line([[-W, 60], [W, 60]], 1.15, 5), line([[-W, 54], [W, 54]], .75, 5)] }); box(c, 'lid', tint(m, 1.06), [-W, 216, -D, W, 306, D], { b: 9, T: [panel(-W + 50, -D + 45, W - 50, D - 45, { raised: true }), topText(0, 0, 60, s.title ?? '')] });
-  for (const [x, z] of corners(W - 22, D - 22)) for (const [y0, y1] of [[0, 46], [262, 310]]) box(c, 'corner cap', M.bare, [x - 26, y0, z - 26, x + 26, y1, z + 26], { b: 8 }); box(c, 'lock', M.brass, [-34, 176, -D - 12, 34, 268, -D + 4], { b: 4, F: [spot(0, 200, 8, .25), spot(0, 246, 12, .7, 3)] }); for (const x of [-180, 180]) { box(c, 'clasp', t, [x - 20, 180, -D - 9, x + 20, 262, -D + 4], { b: 3 }); } for (const x of [-1, 1]) { box(c, 'handle plate', t, [x * W - 4, 120, -60, x * W + 4, 170, 60], { b: 2 }); tube(c, 'handle', M.dark, bend([[x * (W - 4), 145, -48], [x * (W + 22), 132, -48], [x * (W + 22), 132, 48], [x * (W - 4), 145, 48]], 16), 7); }
+  const c = board(p), m = s.m, W = 297, D = 204, t = M.gray; tub(c, 'body', m, [-W + 4, 0, -D + 4, W - 4, 222, D - 4], { t: 16, floor: 95, all: [line([[-W, 60], [W, 60]], 1.15, 5), line([[-W, 54], [W, 54]], .75, 5)] }); const lid = (n, draw) => opening(c, n, [0, 218, D], { axis: 'x', turn: 1.7 }, draw); lid('lid', () => { box(c, 'lid', tint(m, 1.06), [-W, 216, -D, W, 306, D], { b: 9, D: [rect(-W + 16, -D + 16, W - 16, D - 16, .6)], T: [panel(-W + 50, -D + 45, W - 50, D - 45, { raised: true }), topText(0, 0, 60, s.title ?? '')] }); for (const [x, z] of corners(W - 22, D - 22)) box(c, 'corner cap', M.bare, [x - 26, 262, z - 26, x + 26, 310, z + 26], { b: 8 }); box(c, 'lock', M.brass, [-34, 224, -D - 12, 34, 268, -D + 4], { b: 4, F: [spot(0, 246, 12, .7, 3)] }); });
+  for (const [x, z] of corners(W - 22, D - 22)) box(c, 'corner cap', M.bare, [x - 26, 0, z - 26, x + 26, 34, z + 26], { b: 8 }); box(c, 'lock', M.brass, [-34, 176, -D - 12, 34, 218, -D + 4], { b: 4, F: [spot(0, 200, 8, .25)] }); for (const x of [-180, 180]) box(c, 'clasp', t, [x - 20, 180, -D - 9, x + 20, 220, -D + 4], { b: 3 }); for (const x of [-1, 1]) { box(c, 'handle plate', t, [x * W - 4, 120, -60, x * W + 4, 170, 60], { b: 2 }); tube(c, 'handle', M.dark, bend([[x * (W - 4), 145, -48], [x * (W + 22), 132, -48], [x * (W + 22), 132, 48], [x * (W - 4), 145, 48]], 16), 7); }
 }
 export function crate(p, s) {
   const c = board(p), m = M.pine, d = tint(m, .84), W = 484, D = 452, H = 720;

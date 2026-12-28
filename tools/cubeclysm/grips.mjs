@@ -16,6 +16,9 @@
 //    drawn, level with the grip;
 //  - longer items also say where the other hand goes when both hold it (`at2`): further along
 //    the handle or haft, under a gun's forend, or on what is left of a sword's short grip;
+//  - `way`: what is no bar in the fist. 'ear': a cup or jug by its side handle, 'stand': a bottle, can or cup
+//    upright, round its body (both: `tip` is up, and stays up), 'flat': a book or board by an edge; `to`: from
+//    where it is held to the rest of it;
 //  - tools/cubeclysm/grip-overrides.json: { "<item id>": { at, tip } } replaces a guess.
 //
 // Writes models/cubeclysm/grips.json ({ "<item id>": { at: [x,y,z], tip: [x,y,z], len, at2?,
@@ -81,6 +84,48 @@ function boxes(file) {
 const AXES = ['x', 'y', 'z'];
 const r3 = (v) => +v.toFixed(3);
 
+/** How a hand takes what is no bar: a cup by its side handle, what stands on the ground upright round its body, what is flat by an edge; else null. */
+function wayOf(blocks, all) {
+  const isEar = (b) => /handle|grip/i.test(b.name), ears = blocks.filter((b) => isEar(b) && !/^(pan|long)/i.test(b.name)), rest = blocks.filter((b) => !isEar(b));
+  if (!rest.length) return null;
+  const union = (list) => list.reduce((u, b) => u.union(b.box), new THREE.Box3()), body = union(rest), size = body.getSize(new THREE.Vector3()), mid = body.getCenter(new THREE.Vector3());
+  const stands = size.y >= 0.8 * Math.max(size.x, size.z) && Math.min(size.x, size.z) > 0.6 * Math.max(size.x, size.z);
+  if (ears.length) {
+    // An ear beside a vessel: its upright part is held, the farthest out.
+    const ear = union(ears), at = ear.getCenter(new THREE.Vector3()), tall = ear.max.y - ear.min.y, k = Math.abs(at.x - mid.x) > Math.abs(at.z - mid.z) ? 'x' : 'z', s = Math.sign(at[k] - mid[k]);
+    const round = Math.min(size.x, size.z) > 0.6 * Math.max(size.x, size.z) && size.y > 0.5 * Math.max(size.x, size.z);
+    if (!round || tall < 0.03 || tall < (ear.max[k] - ear.min[k]) * 0.9 || s * (at[k] - mid[k]) < size[k] * 0.4 || size.y > 0.4 || Math.max(size.x, size.z) > 0.2) return null;
+    const out = ears.reduce((b, e) => (s * (e.box.min[k] + e.box.max[k]) > s * (b.box.min[k] + b.box.max[k]) ? e : b)), held = out.box.getCenter(new THREE.Vector3());
+    held.y = at.y;
+    const to = [0, 0, 0]; to['xyz'.indexOf(k)] = -s;
+    return { way: 'ear', at: held.toArray(), tip: [0, 1, 0], to };
+  }
+  if (blocks.some((b) => HANDLE.test(b.name) && !/^heel/i.test(b.name)) || blocks.some((b) => HAFT.test(b.name))) return null;
+  if (stands && size.y > 0.05 && size.y < 0.45 && Math.min(size.x, size.z) < 0.11) return { way: 'stand', at: [mid.x, body.min.y + size.y * (size.y > 0.15 ? 0.42 : 0.5), mid.z], tip: [0, 1, 0] };
+  // A bottle lying on its side: up is where its neck is.
+  const neck = blocks.filter((b) => /^(neck|cap|cork|lip|stopper)\b/i.test(b.name)), belly = blocks.find((b) => /^(body|bottle|glass)\b/i.test(b.name));
+  if (neck.length && belly) {
+    const from = belly.box.getCenter(new THREE.Vector3()), to = union(neck).getCenter(new THREE.Vector3()).sub(from), a = AXES.reduce((b, k) => (Math.abs(to[k]) > Math.abs(to[b]) ? k : b), 'x'), across = AXES.filter((k) => k !== a).map((k) => size[k]);
+    if (size[a] > 1.4 * Math.max(...across) && Math.min(...across) > 0.6 * Math.max(...across) && Math.max(...across) < 0.11 && size[a] < 0.45) {
+      const tip = [0, 0, 0], at = mid.clone(), s = Math.sign(to[a]); tip['xyz'.indexOf(a)] = s;
+      at[a] = (s > 0 ? body.min[a] : body.max[a]) + s * size[a] * 0.42;
+      return { way: 'stand', at: at.toArray(), tip };
+    }
+  }
+  // Lying flat: its long edge in the hand.
+  const [long, wide] = size.x >= size.z ? ['x', 'z'] : ['z', 'x'];
+  if (size.y < 0.05 && size[wide] > 0.065 && size[wide] > size.y * 2 && size[wide] < 0.32 && size[long] < 0.42 && size[wide] > size[long] * 0.4
+    && rest.some(({ box }) => ['x', 'z'].every((k) => box.max[k] - box.min[k] > size[k] * 0.72))) {
+    const tip = [0, 0, 0]; tip['xyz'.indexOf(long)] = -1;
+    // By the back of a book.
+    const back = blocks.find((b) => /^spine/i.test(b.name)), s = back && back.box.getCenter(new THREE.Vector3())[wide] < mid[wide] ? -1 : 1, at = mid.clone();
+    at[wide] = s > 0 ? body.max[wide] : body.min[wide];
+    const to = [0, 0, 0]; to['xyz'.indexOf(wide)] = -s;
+    return { way: 'flat', at: at.toArray(), tip, to };
+  }
+  return null;
+}
+
 /** The grip of one model from its blocks ({ box, name }). */
 export function grip(blocks) {
   const list = blocks.map((b) => b.box);
@@ -105,6 +150,8 @@ export function grip(blocks) {
     up[a] = 1;
     return { at: at.toArray().map(r3), tip: up.toArray(), string: string.toArray().map(r3), len: r3(len) };
   }
+  const way = wayOf(blocks, all);
+  if (way) return { ...way, at: way.at.map(r3), len: r3(way.tip[1] ? size.y : len) };
   const tip = new THREE.Vector3();
   tip[a] = 1;
   // Which end the names say is the handle: +1 the max end, −1 the min end, 0 they do not say.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>靶场 · CDDA 模型工作室</title>
+    <style>
+      body { margin: 0; background: #14171a; color: #d8dcd6; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+      canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+      #panel { position: fixed; top: 12px; left: 12px; width: 216px; max-height: calc(100vh - 48px); overflow: auto; background: rgba(20, 23, 26, 0.9); border: 1px solid #343a3e; padding: 10px 12px; }
+      h2 { font-size: 12px; font-weight: 600; color: #8e968f; margin: 10px 0 4px; }
+      #panel a { color: #8fb4d8; text-decoration: none; }
+      .row { display: flex; flex-wrap: wrap; gap: 4px; }
+      button { background: #24292d; color: inherit; border: 1px solid #3a4146; padding: 3px 8px; font: inherit; cursor: pointer; }
+      button:hover { background: #30373c; }
+      button[aria-pressed='true'] { background: #5a4a1e; border-color: #b8933a; color: #ffe9b0; }
+      button.go { flex: 1; padding: 7px 0; background: #6a2620; border-color: #a8473c; }
+      button:focus-visible { outline: 2px solid #ffd060; }
+      #note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="靶场"></canvas>
+    <div id="panel"></div>
+    <div id="note" role="status">正在加载模型…</div>
+    <script type="module" src="/src/range/main.ts"></script>
+  </body>
+</html>

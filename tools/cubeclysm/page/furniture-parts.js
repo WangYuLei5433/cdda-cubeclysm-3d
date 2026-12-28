@@ -1,5 +1,5 @@
 // Joinery and fittings shared by the redrawn furniture (furniture-draw.js), in millimetres.
-import { M, box, corners, drum, enamel, flat, gap, glass, line, loft, panel, pillow, pin, rect, ringY, rod, slab, spot, steel, tint, tube, turn, bend } from './furniture-draw.js';
+import { M, box, opening, corners, drum, enamel, flat, gap, glass, line, loft, panel, pillow, pin, rect, ringY, rod, slab, spot, steel, tint, tube, turn, bend } from './furniture-draw.js';
 
 /** Four legs under a w × d top, h high: square, tapered to the foot and splayed outward by `splay`. */
 export function legs4(c, m, w, d, h, { s = 58, foot = s * .62, inset = 12, splay = 0, name = 'leg', cz = 0 } = {}) {
@@ -22,10 +22,10 @@ export function pull(c, m, x, y, z, len = 110, { up = false, r = 5, out = 24 } =
 }
 /** A cup pull (drawer). */
 export const cup = (c, m, x, y, z, w = 80) => slab(c, 'cup pull', m, 'x', [[z + 1, y + 16], [z - 20, y + 12, 8], [z - 22, y - 12, 4], [z - 16, y - 12], [z - 14, y + 4], [z + 1, y + 6]], x - w / 2, x + w / 2, { b: 2 });
-/** A framed door leaf at front z (its face at z − t): stiles and rails round a sunk panel. */
-export function leaf(c, m, x0, y0, x1, y1, z, { t = 20, f = 58, pane, marks = [], name = 'door' } = {}) {
-  slab(c, `${name} frame`, m, 'z', [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z - t, z, { holes: [[[x0 + f, y0 + f], [x1 - f, y0 + f], [x1 - f, y1 - f], [x0 + f, y1 - f]]], b: 4, skip: 'B' });
-  box(c, `${name} panel`, pane ?? tint(m, .94), [x0 + f - 2, y0 + f - 2, z - t * .45, x1 - f + 2, y1 - f + 2, z - 1], { b: 0, skip: pane?.kind === 'glass' ? 'LRTD' : 'LRTDB', F: marks });
+/** A framed door leaf at front z (its face at z − t): stiles and rails round a sunk panel; `back`: its inside shows too (a door that opens). */
+export function leaf(c, m, x0, y0, x1, y1, z, { t = 20, f = 58, pane, marks = [], name = 'door', back = false } = {}) {
+  slab(c, `${name} frame`, m, 'z', [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z - t, z, { holes: [[[x0 + f, y0 + f], [x1 - f, y0 + f], [x1 - f, y1 - f], [x0 + f, y1 - f]]], b: 4, skip: back ? '' : 'B' });
+  box(c, `${name} panel`, pane ?? tint(m, .94), [x0 + f - 2, y0 + f - 2, z - t * .45, x1 - f + 2, y1 - f + 2, z - 1], { b: 0, skip: pane?.kind === 'glass' || back ? 'LRTD' : 'LRTDB', F: marks });
 }
 /** A flat drawer or door front standing proud of a carcass at z. */
 export const front = (c, m, x0, y0, x1, y1, z, { t = 18, name = 'drawer', ...opts } = {}) => box(c, name, m, [x0, y0, z - t, x1, y1, z], { b: 5, skip: 'B', ...opts });
@@ -40,6 +40,25 @@ export function hollow(c, m, x0, y0, z0, x1, y1, z1, { t = 22, shelves = [], inn
   box(c, `${name} top`, m, [x0 + t, y1 - t, z0 + 1, x1 - t, y1, z1], { b: 3, skip: 'LR' }); box(c, `${name} bottom`, inner, [x0 + t, y0, z0 + 2, x1 - t, y0 + t, z1], { b: 3, skip: 'LR' });
   box(c, `${name} back`, back, [x0 + t, y0 + t, z1 - 12, x1 - t, y1 - t, z1], { b: 0, skip: 'LRTD' });
   for (const y of shelves) box(c, `${name} shelf`, shelf, [x0 + t, y - 9, z0 + 14, x1 - t, y + 9, z1 - 12], { b: 3, skip: 'LRB' });
+}
+/** An open-topped chest: walls t thick round a hollow, its bottom raised to `floor` (what lies in it is near the rim). */
+export function tub(c, name, m, [x0, y0, z0, x1, y1, z1], { t = 30, floor = y0 + 20, inner = tint(m, .7), ...opts } = {}) {
+  const ring = (d) => [[x0 + d, z0 + d], [x1 - d, z0 + d], [x1 - d, z1 - d], [x0 + d, z1 - d]];
+  slab(c, name, m, 'y', ring(0), y0, y1, { holes: [ring(t)], b: 6, ...opts });
+  slab(c, `${name} lining`, inner, 'y', ring(t - 1), floor - 4, y1 - 8, { holes: [ring(t + 6)], b: 0, skip: 'TD' });
+  box(c, `${name} bottom`, inner, [x0 + t - 2, y0, z0 + t - 2, x1 - t + 2, floor, z1 - t + 2], { b: 0, skip: 'LRFB' });
+}
+/** A drawer with its front at f, drawn shut, that slides `out` mm: a box `depth` deep behind the front, its bottom raised so that the front does not hide what lies in it; draw() adds its handle. */
+export function drawer(c, name, m, [x0, y0, x1, y1], f, depth, out, { t = 18, inner = tint(m, .85), ...opts } = {}, fittings) {
+  const lip = Math.min(95, (y1 - y0) * .58), y = y1 - lip;
+  opening(c, name, [0, 0, f], { slide: [0, 0, -out], room: lip + 8 }, () => {
+    box(c, 'drawer', m, [x0, y0, f - t, x1, y1, f], { b: 5, ...opts });
+    const a = x0 + 16, b = x1 - 16, h = y + lip * .5;
+    box(c, 'drawer bottom', inner, [a, y0 + 10, f - 1, b, y, f + depth], { b: 0 });
+    for (const x of [a, b - 12]) box(c, 'drawer side', inner, [x, y0 + 10, f - 1, x + 12, h, f + depth], { b: 0 });
+    box(c, 'drawer back', inner, [a, y0 + 10, f + depth - 12, b, h, f + depth], { b: 0 });
+    fittings?.();
+  });
 }
 /** Small rubber or metal feet under a base. */
 export const feet = (c, w, d, { h = 25, r = 18, m = M.rubber, cz = 0 } = {}) => { for (const [x, z] of corners(w / 2 - r * 1.8, d / 2 - r * 1.8, 0, cz)) drum(c, 'foot', m, [x, 0, z], r, h + 2, { n: 8 }); };

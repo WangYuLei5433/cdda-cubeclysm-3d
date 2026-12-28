@@ -36,6 +36,9 @@ async function fetchJson<T>(url: string): Promise<T | null> {
   }
 }
 
+// The range needs the game's checkout, which only the dev server reads (tools/range-plugin.mjs).
+$('#ed-range').hidden = !import.meta.env.DEV;
+
 // ── Data: CDDA catalog (per version, names per language) and voxel sets ─────────────────
 const params = new URLSearchParams(location.search);
 const catalogIndex = await fetchJson<CatalogIndex>('/data/cdda/index.json');

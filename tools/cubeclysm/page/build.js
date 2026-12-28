@@ -47,6 +47,7 @@ import { MAGAZINES } from './magazines.js';
 import { AMMUNITION } from './ammunition.js';
 import { GAS_VESSELS } from './gas-vessels.js';
 import { repaintClassicReading } from './classic-reading.js';
+import { readFromFront } from './reading-side.js';
 
 // The coverage-gap lanes (docs/gap-fill.zh.md) are worked on side by side: one that does not load
 // must not stop the others from building.
@@ -144,6 +145,7 @@ const buildAll = async (only = null, parts = null) => {
       const p = new Prop(recipe.id, recipe.ppm);
       recipe.build(p);
       repaintClassicReading(p);
+      readFromFront(p);
       ({ root, blocks } = p);
       clips = p.clip ? [p.clip] : [];
     } else ({ root, blocks, clips } = buildHumanoid(recipe));
@@ -185,8 +187,9 @@ const buildAll = async (only = null, parts = null) => {
         for (const geometry of geometries) geometry.dispose();
       }
       if (roofNode.children.length) root.add(roofNode);
-      // A door's parts (terrain-doors.js: door_leaf, door_head…) stay nodes, each batched by itself.
-      for (const part of root.children.filter((child) => child.name.startsWith('door_'))) {
+      // A door's parts (terrain-doors.js: door_leaf, door_head…) and the doors, lids and drawers of
+      // furniture (furniture-draw.js opening(): leaf_…) stay nodes, each batched by itself.
+      for (const part of root.children.filter((child) => /^(door|leaf)_/.test(child.name))) {
         const lists = Map.groupBy(part.children.filter((child) => child.isMesh), (mesh) => mesh.material);
         for (const [material, meshes] of lists) {
           part.remove(...meshes);

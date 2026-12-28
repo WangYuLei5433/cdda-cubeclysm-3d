@@ -5,9 +5,10 @@ import { DEVICES } from './redo-tools-devices.js';
 import { FIRE } from './redo-tools-fire.js';
 import { FURNISHED } from './redo-tools-furnished.js';
 import { HAFTED } from './redo-tools-hafted.js';
+import { HAND } from './redo-tools-hand.js';
 import { JAWS } from './redo-tools-jaws.js';
 import { KITS } from './redo-tools-kits.js';
 import { MACHINES } from './redo-tools-machines.js';
 import { MUSIC } from './redo-tools-music.js';
 
-export const REDO = [...BLADES, ...HAFTED, ...BARS, ...JAWS, ...MACHINES, ...FURNISHED, ...MUSIC, ...FIRE, ...DEVICES, ...KITS];
+export const REDO = [...BLADES, ...HAFTED, ...BARS, ...HAND, ...JAWS, ...MACHINES, ...FURNISHED, ...MUSIC, ...FIRE, ...DEVICES, ...KITS];

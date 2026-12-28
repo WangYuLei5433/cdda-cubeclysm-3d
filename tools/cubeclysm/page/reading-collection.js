@@ -2,6 +2,7 @@ import { cyl, flat } from './item-kit.js';
 import { identity } from './common-loot-kit.js';
 import { READING_COLLECTION_DATA } from './reading-collection-data.js';
 import { readingIllustration, rect } from './reading-collection-art.js';
+import { turnRound } from './reading-side.js';
 
 const palettes = [
   ['#272f45', '#f8e8c8', '#e0a358', '#536681'],
@@ -373,6 +374,9 @@ export const READING_COLLECTION = READING_COLLECTION_DATA.map(([
   return {
     id, names: { en: name, ...(zh && { zh_CN: zh }) }, group: 'items', ppm: 730,
     source: 'tools/cubeclysm/page/reading-collection.js',
-    build: (p) => readingObject(p, item),
+    build(p) {
+      readingObject(p, item);
+      turnRound(p); // readable from the front
+    },
   };
 });

@@ -59,6 +59,17 @@ export function node(c, name, x, draw, { dx = 0, ry = 0 } = {}) {
   c.node = old;
 }
 
+/** Draw parts into a node that opens, hung at the point `at` [x, y, z] and drawn shut. How it opens is
+ *  kept with the node for engines: `turn` radians about `axis`, or `slide` [x, y, z] in mm,
+ *  with `room` for things that stand higher in it than its front (mm). */
+export function opening(c, name, at, { axis = 'y', turn = 0, slide, room }, draw) {
+  const old = c.node, group = c.p.group(`leaf_${name}`, { at: at.map((v) => v / 1000) });
+  group.userData.opens = slide ? { slide: slide.map((v) => v / 1000), ...(room && { room: room / 1000 }) } : { axis, turn };
+  c.node = { group, x: at[0], y: at[1], z: at[2] };
+  draw(group);
+  c.node = old;
+}
+
 /** Vitrified furniture: with `p.blackGlass` set, every part drawn turns to dark, glossy glass,
  *  but for materials marked `real`. */
 const smoke = (r, g, b) => { const v = Math.round(20 + ((r * 2 + g * 3 + b) / 6) * .2); return [v, v + 1, v + 9]; };
@@ -82,7 +93,7 @@ export function put(c, name, m, polys, opts = {}) {
   if (c.p.blackGlass && !m.real) m = m.kind === 'glass' ? { ...m, hex: 0x7d8290 } : { ...m, kind: m.kind === 'glow' ? 'enamel' : m.kind };
   const views = {}, faces = [], world = (q) => { const v = q.clone(); if (c.at) v.applyMatrix4(c.at); return v; };
   // Nothing reaches below the floor: what would is pressed flat on it (but with `p.below`: stairs, hatches). `p.shift` [x, z] moves a whole model.
-  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx - (c.node?.x ?? 0), c.p.below ? v.y : Math.max(0, v.y), v.z + dz).multiplyScalar(.001); };
+  const [dx, dz] = c.p.shift ?? [0, 0], out = (q) => { const v = world(q); return v.set(v.x + dx - (c.node?.x ?? 0), (c.p.below ? v.y : Math.max(0, v.y)) - (c.node?.y ?? 0), v.z + dz - (c.node?.z ?? 0)).multiplyScalar(.001); };
   const has = (k) => Boolean(opts[k]?.length || (opts.all?.length && k !== 'T' && k !== 'D'));
   for (const item of polys) {
     const q = item.q ?? item, n = normalOf(q), l = n.length();

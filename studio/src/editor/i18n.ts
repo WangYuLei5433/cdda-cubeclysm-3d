@@ -140,6 +140,7 @@ export const DICT: Record<string, [string, string]> = {
   '包围盒': ['Bounds', 'Габариты'],
   '线框': ['Wireframe', 'Каркас'],
   '视角': ['View', 'Вид'],
+  '靶场': ['Range', 'Полигон'],
   '语言': ['Language', 'Язык'],
   'CDDA 模型工作室': ['CDDA Model Studio', 'Студия моделей CDDA'],
   '选择分类': ['Pick a branch', 'Выбрать раздел'],
