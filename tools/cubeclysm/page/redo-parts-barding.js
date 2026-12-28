@@ -61,7 +61,8 @@ const kevlar = (kind) => (kind === 'dog'
   ? { under: quilt(0x2a4a8a), trim: BLACK, neck: true, strap: BLACK, gap: .08, plate: (i, j, p) => (p === 'body' && (i === 1 || i === 6) && j > 0 && j < 3 ? pl(0x1c2c50) : null), more: (k, b) => { k.box(0, 48, -8, 6, 3, 26, BLACK, { b: 1 }); k.path([[0, 50, 2], [0, 57, -2], [0, 57, -14], [0, 51, -18]], 1.6, BLACK); side(k, b, tag(0xf0f0e8, 'K9', 0x1c2c50, { lines: 0, size: .8 }), 20, 8, 27); } }
   : { under: quilt(0xc8a850), face: quilt(0xa8803c), trim: pl(0x4a2c1a), gap: .02, plate: (i, j, p) => (p === 'body' && (i < 2 || i > 5) ? quilt(0xd4b868) : null), more: (k, b) => { belly(k, b, pl(0x4a2c1a), [1, 4]); for (let j = 0; j + 1 < b.body.length; j++) { const A = section(b.body[j], 2.4), B = section(b.body[j + 1], 2.4); for (const i of [0, 2, 6, 8]) k.rod(A[i], B[i], 2, pl(0x5a3420), { n: 5 }); } } });
 const LEATHER = hide(0x5a3822), T = {};
-const both = (id, o) => { T[`${id}_armor_cow`] = [600, gear('cow', o)]; T[`${id}_armor_horse`] = [600, gear('horse', o)]; };
+/** Cow and horse gear is life size, the size it is worn at, not the 600 mm the catalog works out from its volume (the user's choice, 2026-12-29). */
+const both = (id, o) => { T[`${id}_armor_cow`] = [2100, gear('cow', o)]; T[`${id}_armor_horse`] = [2100, gear('horse', o)]; };
 both('acidchitin', chitin(0x5fa070)); both('chitin', chitin(0x6e6236)); both('bronze', plates(mottled(0xb8803a, true), LEATHER)); both('iron', plates(mottled(0x5c5652, true), hide(0x6a4a30))); both('steel', full(me(0xb4bcc2), LEATHER));
 both('chainmail', chain); both('kevlar', kevlar('horse')); both('leather', caparison(false)); both('leatherbone', caparison(true)); both('rubber', rain(0x4a8a4a));
 const dog = (id, o) => { T[id] = [300, gear('dog', o)]; };

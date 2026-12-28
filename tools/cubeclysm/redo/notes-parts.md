@@ -7,6 +7,6 @@
 - `survnote` 的字由 `classic-reading.js` 重画，方块必须正好叫 `handwritten lines`、面叫 `poly`。
 - 枪械改装 `redo-parts-gunmods.js`、口径/枪管套件 `redo-parts-retool.js`，共用零件在 `redo-parts-gunkit.js`（侧面轮廓 `sd`、管子 `tubeX`、导轨 `rail`、夹座 `clamp`）：枪口朝 +X，枪托底板朝 −X，握把块名 `grip`；折叠和展开是同一设计的两种姿态。
 - 头骨 `redo-parts-skulls.js`：每种动物一张截面表（后脑到鼻尖），再加下颌、牙、角；宝石 `redo-parts-gems.js`：每种宝石一种切工和颜色。
-- 牲畜护甲 `redo-parts-barding.js`：按牛、马、狗的身形立着画，里面是空的；牛马最长边用官方的 600 毫米（按 150–180 升的体积），不是真实的约 2.1 米。
+- 牲畜护甲 `redo-parts-barding.js`：按牛、马、狗的身形立着画，里面是空的；牛马按真实大小，最长边 2.1 米（用户 2026-12-29 定），不用官方按体积算出的 600 毫米。
 - 粗制武器、长杆、家具、杂件 `redo-parts-heavy.js`：武器平放，柄朝 −X、刃朝 +X，块名 `grip` / `blade` / `head` / `tip`；机器残骸 `redo-parts-wrecks.js`。
 - 调料和冲剂 `redo-parts-spices.js`：调料是小碟里的一堆粉加原料，冲剂是印着图案的包装袋。
