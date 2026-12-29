@@ -6,7 +6,16 @@ import { ConvexHull } from 'three/addons/math/ConvexHull.js';
 
 export const V = (x, y, z) => new Vector3(x, y, z);
 
+/**
+ * A sliver whose two long edges span the rectangle takes a square as long as itself in the atlas
+ * (a stick's took 1024×8192). Its short edge goes up one side instead, its length across (as the
+ * grain of wood runs): the same pixels per metre, hardly any of them wasted.
+ */
 function facet(points, side) {
+  if (points.length === 3) {
+    const [a, b, c] = points, ab = a.distanceTo(b), bc = b.distanceTo(c), ca = c.distanceTo(a);
+    if (Math.min(ab, bc) > ca * 4) return { p: [b, c, a], side, wm: Math.max(ab, bc), hm: Math.max(ca, .01) };
+  }
   const [a, b, c, d = c] = points;
   return { p: points, side, wm: Math.max(a.distanceTo(b), c.distanceTo(d), .01), hm: Math.max(b.distanceTo(c), a.distanceTo(d), .01) };
 }
