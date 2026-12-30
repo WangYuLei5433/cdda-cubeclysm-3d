@@ -62,6 +62,13 @@ for (const lane of ['food', 'wear', 'tools', 'goods', 'parts']) {
   try { for (const r of (await import(`./redo-${lane}.js`)).REDO) REDO.set(r.id, r); } catch (e) { console.error(`redo-${lane}.js: ${e.message}`); }
 }
 
+// Trees grown with foliage.js (trees.js) take the place of the older recipes with the same ids.
+import { GROWN } from './trees-odd.js';
+// Shrubs, flowers, grass and crops drawn again as leaves with holes (foliage-low.js): each takes the
+// place of the older terrain or furniture recipe with the same id.
+import { LOW_PLANTS } from './low-plants.js';
+const LOW = new Map(LOW_PLANTS.map((r) => [r.id, r]));
+
 const exporter = new GLTFExporter();
 const b64 = (bytes) => {
   let s = '';
@@ -111,8 +118,12 @@ const buildAll = async (only = null, parts = null) => {
   all.push(...LOOKS);
   all.push(...GAPS.map((r) => ({ ...r, group: r.group ?? r.dir ?? 'items' })));
   all = all.map((r) => {
+    if (GROWN[r.id]) return { ...r, batchMesh: true, build: (p) => { p.seed = r.id.replace(/_(harvested|abstract|tapped|vitrified)$/, ''); GROWN[r.id](p, r.build); }, source: 'tools/cubeclysm/page/trees.js' };
     const redrawn = r.group === 'items' && REDO.get(r.id);
-    return redrawn ? { ...redrawn, desc: r.desc, ...(r.ids && { ids: r.ids }) } : r;
+    if (redrawn) return { ...redrawn, desc: r.desc, ...(r.ids && { ids: r.ids }) };
+    const plant = (r.group === 'terrain' || r.group === 'furniture') && LOW.get(r.id);
+    // `over`: a tile whose ground stays as it was, only what grows on it is new.
+    return plant ? { ...r, ppm: undefined, batchMesh: undefined, batchByMaterial: true, preciseBounds: true, ...plant, ...(plant.over && { build: (p) => { r.build(p); plant.build(p); } }) } : r;
   });
   const HAIR_NAMES = {
     bald: ['光头', 'bald', 'лысый'], buzz: ['寸头', 'buzz cut', 'ёжик'], short: ['短发', 'short', 'короткие'], messy: ['乱发', 'messy', 'растрёпанные'], spiky: ['刺头', 'spiky', 'торчком'],
@@ -151,7 +162,9 @@ const buildAll = async (only = null, parts = null) => {
     } else ({ root, blocks, clips } = buildHumanoid(recipe));
     const atlas = bake(blocks);
     afterBake?.();
-    if (recipe.batchMesh) {
+    // Leaves with holes are a material of their own.
+    const leafy = recipe.batchMesh && new Set(root.children.map((mesh) => mesh.material)).size > 1;
+    if (recipe.batchMesh && !leafy) {
       // These static models share an opaque atlas. Batch their facets for forest instancing.
       const meshes = [...root.children]; // root.clear() empties the list itself
       const geometry = mergeGeometries(meshes.map((mesh) => mesh.geometry));
@@ -163,7 +176,7 @@ const buildAll = async (only = null, parts = null) => {
       if (parts) mesh.userData.parts = meshes.map((m) => ({ name: m.name.replace(/^block_/, ''), geometry: m.geometry }));
       root.add(mesh);
     }
-    if (recipe.batchByMaterial) {
+    if (recipe.batchByMaterial || leafy) {
       // Batch static root-space geometry by material. Leave animated descendants intact.
       const batches = new Map();
       // The roof (blocks named roof-…) stays a node of its own, `roof`, so a viewer can lift it off.

@@ -30,3 +30,11 @@
   `tools/cubeclysm/hands.mjs` (the fist is the Universal Animation Library's).
 - Source: <https://quaternius.itch.io/universal-base-characters>.
 - The tool measures distances with [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (MIT), not shipped.
+
+## Trees
+
+*[ez-tree](https://github.com/dgreenheck/ez-tree), copyright (c) 2024 Daniel Greenheck, MIT.*
+
+- File: `tools/cubeclysm/page/foliage.js`: `grow` is ez-tree's way of growing branches, rewritten for
+  Cubeclysm. `trees.js` and `trees-odd.js` beside it build the trees with it.
+- None of ez-tree's textures, presets or models are used.

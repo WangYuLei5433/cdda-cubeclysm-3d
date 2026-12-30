@@ -90,6 +90,8 @@ export function bake(blocks) {
   const metallic = new THREE.MeshStandardMaterial({ name: 'cubeclysm-metal', map, roughness: 0.42, metalness: 0.35 });
   // Cut-out blocks (chain-link mesh, leaves with gaps): pixels left transparent are holes.
   const cutout = new THREE.MeshStandardMaterial({ name: 'cubeclysm-cutout', map, roughness: 0.9, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });
+  // Leaf cards: holes too, but drawn from their front only; seen from behind they would be lit from below.
+  const leaf = new THREE.MeshStandardMaterial({ name: 'cubeclysm-leaves', map, roughness: 0.9, metalness: 0, alphaTest: 0.5 });
   // Glass: the atlas colour, see-through.
   const glassy = new THREE.MeshStandardMaterial({ name: 'cubeclysm-glass', map, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.45, depthWrite: false });
   // Tintable paint (a vehicle's body): a light neutral atlas colour an engine multiplies by the
@@ -121,7 +123,7 @@ export function bake(blocks) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     if (normals.length === pos.length) g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     else g.computeVertexNormals();
-    const mesh = new THREE.Mesh(g, b.haze ? (b.glow ? hazeGlow : haze) : b.glowCut ? glowCut : b.glow ? glowing : b.tint ? paint : b.metal ? metallic : b.cutout ? cutout : b.glass ? glassy : material);
+    const mesh = new THREE.Mesh(g, b.haze ? (b.glow ? hazeGlow : haze) : b.glowCut ? glowCut : b.glow ? glowing : b.tint ? paint : b.metal ? metallic : b.cutout ? (b.oneSided ? leaf : cutout) : b.glass ? glassy : material);
     mesh.name = `block_${b.name}`;
     b.parent.add(mesh);
   }

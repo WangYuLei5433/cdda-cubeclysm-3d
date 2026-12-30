@@ -83,7 +83,7 @@ node tools/cubeclysm/gap.mjs ship armor id1,id2                # 发布时仍写
 
 - **armor**：先看 `page/clothing.js`、`clothing-wearables.js`、`clothing-textiles.js` 里现成的头、手、脚、腿、上身函数。大量 id 是“部位 × 材质 × 尺码（`_xs`、`_xl`）”的组合：锁甲、板甲、札甲、棉甲、几丁质等，按这个结构建表。尺码差别按 `clothing.js` 的做法处理。
 - **items**：可用的部件在 `item-kit.js`、`common-loot-kit.js`。弹壳、钞票、门禁卡、药片、种子、诱变剂、生化插件各是一族。极小的物品照现有同类的放大方式。人类尸体是普查里最常见的缺口，要做成倒地的人。`vp_ap_*` 大多有对应的家具模型，可照它的造型。
-- **terrain**：先读 [terrain-redraw.zh.md](terrain-redraw.zh.md)，墙、地面、门、窗、围栏的节点和 `surface`、`opening`、`door` 约定必须遵守，否则游戏里显示不对；树木灌木沿用 `vegetation.js` 的低模风格。地毯、玻璃窗、门禁读卡器、带颜色的墙都是成族的。虚空、露天这类没有实体的可以跳过。
+- **terrain**：先读 [terrain-redraw.zh.md](terrain-redraw.zh.md)，墙、地面、门、窗、围栏的节点和 `surface`、`opening`、`door` 约定必须遵守，否则游戏里显示不对；树木用 `foliage.js`、`trees.js` 的画法，灌木花草作物用 `foliage-low.js`、`low-*.js` 的画法（带镂空的叶片，不再用绿球）。地毯、玻璃窗、门禁读卡器、带颜色的墙都是成族的。虚空、露天这类没有实体的可以跳过。
 
 ## 全部做完后（由主会话做一次）
 
