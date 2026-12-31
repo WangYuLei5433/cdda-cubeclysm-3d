@@ -18,7 +18,7 @@ export const meadow = (h, { n = 18, wide = .3, pictures = 5, look, lean = .16, l
 };
 export const field = (id, top, edge, build) => plant(id, (L, p) => { tileOf(top, edge)(p); build(L); }, { source: SRC });
 
-const TURF = [0x3f6a2b, 0x639243, 0x9cc866], T = PICTURE, DIRT = 0x5a4a2e;
+const TURF = [0x3a5a2a, 0x567d3b, 0x81a656], T = PICTURE, DIRT = 0x5a4a2e;
 /** Fronds in two rings, the outer ones arching to the ground, and a few still rolled up. */
 export function fern(L, { n = 9, inner = 5, len = .46, h = .42, wide = .17, pal = [0x2f5e2c, 0x4f8a3a, 0x93c25a], origin = v(0, 0, 0), fine = true, curls = 3, picked } = {}) {
   const r = L.r, px = 96, P = [0, 1, 2].map((i) => L.pic(`frond${i}`, wide * px * 1.25, len * px * 1.25, frond(pal, { gap: fine ? 4 : 3, fine: false, wide: 4, k: .3 + i * .2, fan: .5 }, `${L.seed}${i}`)));
@@ -37,7 +37,7 @@ const cushions = (hex, n = 9) => (L) => {
   const P = [0, 1, 2].map((k) => L.pic(`moss${k}`, 26, 26, (g) => { const r = rng(`${L.seed}${k}`), pal = tones(shade(hex, .95 + k * .1)); for (let j = 0; j < 26; j++) for (let i = 0; i < 26; i++) { const x = i - 12.5, y = j - 12.5, d = Math.hypot(x, y) / 13, a = Math.atan2(y, x); if (d > .78 + .1 * Math.sin(a * 5 + k) + .08 * Math.sin(a * 9) + (r() - .5) * .12) continue; g.dot(i, j, tone(pal, .85 - d * .6 + (r() - .5) * .5)); } }));
   scatter(L.r, n).forEach(([x, z], i) => { const R = [.2, .11, .15][i % 3] * (.85 + L.r() * .3), h = .022 + R * .22; const m = 1.04 - R * 2; L.cone(v(x * m, S + h, z * m), UP, R, -(h + .004) / R, P[i % 3], { sides: 4, turn: L.r() * 3, soft: .75 }); });
 };
-const CYBER = [0x0a4430, 0x187c56, 0x6cc49e], ALIEN = [0x7a2c30, 0xb8504a, 0xf0a48e], DARKRED = [0x4e1418, 0x982a2c, 0xd8685a], BLACKRED = [0x2a0c10, 0x64161c, 0xa84044], GOLDEN = [0x9a7420, 0xdcae38, 0xfff0a0], STRAW = [0x86702e, 0xc4aa58, 0xf0e2a4], NIGHT = [0x14141c, 0x3a3a48, 0xb4b8cc];
+const CYBER = [0x0a4430, 0x187c56, 0x6cc49e], ALIEN = [0x7a2c30, 0xb8504a, 0xf0a48e], DARKRED = [0x4e1418, 0x982a2c, 0xd8685a], BLACKRED = [0x2a0c10, 0x64161c, 0xa84044], GOLDEN = [0x9a7420, 0xdcae38, 0xfff0a0], STRAW = [0x66633a, 0x9a8c54, 0xc6b680], NIGHT = [0x14141c, 0x3a3a48, 0xb4b8cc];
 const long = (h, look, more) => meadow(h, { wide: .5, look: { n: 22, minH: .4, foot: .2, ...look }, low: .62, ...more }), high = (h, look, more) => meadow(h, { wide: .42, look: { n: 15, minH: .45, stiff: .7, foot: .3, ...look }, low: .55, lean: .08, ...more });
 const cyber = { glow: true, n: 30 }, frondy = { fluff: true, wide: 2, n: 11 };
 /** The roots of the tree that traps, lying half out of the ground. */
@@ -46,11 +46,11 @@ const trapRoots = (L) => { const B = L.bark(0x5c3c40, { ring: 5 }), edge = (x) =
 const wires = (L) => { for (let i = 0; i < 7; i++) { const a = i * GOLD, B = L.bark([0x34383c, 0xb06a38, 0x3a5a48][i % 3]); L.tube([0, 1, 2, 3, 4, 5].map((k) => { const t = k / 5; return [Math.cos(a + t * 3) * (.34 + .1 * Math.sin(k * 2 + i)), .04 + t * 1.92, Math.sin(a + t * 3) * (.34 + .1 * Math.cos(k * 2 + i)), .013]; }), B); } };
 
 export const LOW_GRASS = [
-  field('t_grass', T.grass, DIRT, meadow(.2, { wide: .3, look: { n: 14, pal: TURF, minH: .45 }, low: .5 })),
+  field('t_grass', T.grass, DIRT, meadow(.17, { n: 26, wide: .3, pictures: 6, look: { n: 19, pal: TURF, minH: .35, foot: .3 }, low: .5, lean: .22 })),
   field('t_grass_long', T.grass, DIRT, meadow(.44, { wide: .5, look: { n: 24, pal: TURF, minH: .4, heads: 0xc8c07a, foot: .2 }, low: .62 })),
   field('t_grass_tall', T.grass, DIRT, meadow(1.68, { wide: .42, look: { n: 17, pal: TURF, minH: .45, heads: 0xc8c07a, stiff: .7, foot: .3 }, low: .55, lean: .08 })),
   plant('t_fern', (L) => fern(L), { source: SRC }), plant('t_fern_harvested', (L) => fern(L, { n: 5, inner: 0, picked: true, h: .3 }), { source: SRC, seed: 't_fern' }),
-  over('t_grass_dead', long(.42, { pal: STRAW, heads: 0xd8c488, n: 20 }, { lean: .3 })),
+  over('t_grass_dead', long(.36, { pal: STRAW, heads: 0xc2ad74, n: 26, minH: .3, foot: .3 }, { n: 24, wide: .44, pictures: 6, lean: .34, low: .45 })),
   over('t_grass_white', (L) => { L.both(() => L.quad([[-.5, .5], [.5, .5], [.5, -.5], [-.5, -.5]].map(([x, z]) => v(x, S + .005, z)), L.pic('paint', 96, 96, (g) => { const r = rng('paint'); for (let i = 0; i < 1900; i++) { const x = r() * 96, y = r() * 96, n = 2 + r() * 4, c = shade(0xe6eae0, .84 + r() * .2); for (let k = 0; k < n; k++) g.dot((x + k * .4) % 96, (y + k) % 96, c); } }))); meadow(.17, { n: 16, wide: .34, look: { n: 17, pal: [0x5a7e46, 0xd4dacb, 0xffffff], minH: .45 } })(L); }),
   over('t_grass_grazed', meadow(.085, { wide: .24, look: { n: 13, pal: TURF, minH: .5, stiff: .8, foot: .6 } })),
   over('t_grass_alien', long(.42, { pal: [0x6e1a1c, 0xc03436, 0xff9a80], wide: 3, saw: true, n: 12 })),

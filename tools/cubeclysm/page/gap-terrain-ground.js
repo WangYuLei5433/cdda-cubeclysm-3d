@@ -7,7 +7,7 @@ import { berry } from './gap-terrain-plants.js';
 import { blade, cluster, polar, shoot, v } from './gap-terrain-plantkit.js';
 import { alienRoots, cap } from './gap-terrain-shrubs.js';
 import { vitrify } from './gap-terrain-fx.js';
-import { PICTURE } from './terrain-ground.js';
+import { PICTURE, earth } from './terrain-ground.js';
 import { picture, tileOf } from './terrain-paint.js';
 import { G, SQ, bars, boards, bricks, carpet, chips, ice, lattice, lava, linoleum, mix, moss, mottle, over, paint, patchwork, plate, puffs, rng, rock, sand, shade, slabs, soil, span, stones, strands, tiles, tread, water } from './gap-terrain-pictures.js';
 
@@ -27,7 +27,7 @@ const blades = (seed, { n, base, mid, tip, heads, minH = .45, wide = 1, split, f
     g.line([at(.05), at(.5), at(.9)], 0xffffff, 3, .16); if (heads && h > H * .74) { const [u, y] = at(.96); for (let j = 0; j < 5; j++) g.oval(u + (j % 2 ? 7 : -7), y - j * 13 - 6, 7, 10, shade(heads, .9 + (j % 3) * .09)); } } }, { W, H });
 const sprite = (p, name, x, z, a, w, h, look) => { const dx = Math.cos(a) * w / 2, dz = Math.sin(a) * w / 2, s = .05, q = [V(x - dx, s, z - dz), V(x + dx, s, z + dz), V(x + dx, s + h, z + dz), V(x - dx, s + h, z - dz)]; poly(p, name, q, q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])), blades(`${p.seed}${name}`, look, w * 1000, h * 1000), { cutout: true, ppm: h > 1 ? 72 : 128 }); };
 export const meadow = (h, look, clumps = 9) => (p) => { const r = rng(`${p.seed}:clumps`), m = Math.ceil(Math.sqrt(clumps)); for (let k = 0; k < clumps; k++) { const x = ((k % m) - (m - 1) / 2) * .94 / m + (r() - .5) * .2, z = (Math.floor(k / m) - (m - 1) / 2) * .94 / m + (r() - .5) * .2, w = (.2 + r() * .16) * (h > 1 ? 1.35 : 1), a = r() * Math.PI, ht = h * (.55 + r() * .45), n = Math.round(look.n * w * 1.15); for (const [s, d] of [['a', 0], ['b', Math.PI / 2]]) sprite(p, `c${k}${s}`, x, z, a + d, w, ht, { ...look, n }); } };
-const GREEN = { n: 76, base: 0x61a643, mid: 0x94e363, tip: 0xdbff8b, heads: 0xc8c07a, minH: .25 }, CYBER = { n: 60, base: 0x1f9a6a, mid: 0x3fe6a0, tip: 0xd0ffe8, minH: .3, wide: 1.25 }, ALIEN = { n: 40, base: 0x8a3436, mid: 0xc0504c, tip: 0xf0a090, wide: 2.1, minH: .4 }, DARKRED = { n: 38, base: 0x4a1216, mid: 0x8e2226, tip: 0xc85048, wide: 1.2, split: true, fluff: true, minH: .5 }, GOLD = { n: 90, base: 0xb08a28, mid: 0xf0c84a, tip: 0xfff2a8, minH: .35 };
+const GREEN = { n: 76, base: 0x4a7034, mid: 0x6d984a, tip: 0xa0c272, heads: 0xc8c07a, minH: .25 }, CYBER = { n: 60, base: 0x1f9a6a, mid: 0x3fe6a0, tip: 0xd0ffe8, minH: .3, wide: 1.25 }, ALIEN = { n: 40, base: 0x8a3436, mid: 0xc0504c, tip: 0xf0a090, wide: 2.1, minH: .4 }, DARKRED = { n: 38, base: 0x4a1216, mid: 0x8e2226, tip: 0xc85048, wide: 1.2, split: true, fluff: true, minH: .5 }, GOLD = { n: 90, base: 0xb08a28, mid: 0xf0c84a, tip: 0xfff2a8, minH: .35 };
 /** Lumps over a tile: [height, reach, count]. */
 const heap = (hex, H, { n = 7, style = 'stone', reach = .5, top = 1 } = {}) => (p) => { const r = rng(p.seed), tn = [shade(hex, .78), hex, shade(hex, 1.2)]; for (let k = 0; k < n; k++) { const a = k * 2.4, d = k ? reach * (.36 + r() * .34) : 0, q = reach * (k ? .34 + r() * .14 : .62), h = H * (k ? .3 + r() * .34 : top); cluster(p, `heap${k}`, polar(a, d, .05 + h * .36), [q, h * .66, q * .94], tn, .2 + r() * .6, { sides: 8, angle: r() * 6, style }); } };
 /** Loose stones, n of them, radius a…b (m). */
@@ -70,7 +70,7 @@ const hexes = (id, a, b) => G(id, b, (g, r, main) => { if (!main) return; const 
 const thatch = (id, hex) => G(id, shade(hex, .55), (g, r) => { for (let j = 5; j >= 0; j--) { const y = j * 200 - 30; for (let i = 0; i < 130; i++) { const x = r() * 1000, l = 210 + r() * 40, c = shade(hex, .72 + r() * .55); g.line([[x, y + l], [x + (r() - .5) * 34, y + r() * 26]], c, 10, .9); } g.fade(-1000, y + 160, 2000, y + 230, [[0, 0x000000, 0], [1, 0x000000, .4]]); g.line(span(-20, 1020, 12).map((x) => [x, y + 120 + Math.sin(x / 80) * 5]), 0x5c4a28, 11, .75); } });
 const crater = (deep, hex) => (g, r, main) => { if (!main) return; const P = (q) => span(0, 5.9, 14).map((a) => [500 + Math.cos(a) * q * (.8 + r() * .4), 480 + Math.sin(a) * q * (.75 + r() * .35)]), A = P(330); g.poly(A, shade(hex, .62)); for (let i = 0; i < 14; i++) { const [x, y] = A[i], l = .62 + r() * .2; g.poly([A[i], A[(i + 1) % 14], [500 + (x - 500) * l, 480 + (y - 480) * l]], shade(hex, .7 + r() * .55)); } g.poly(P(190), deep); for (let i = 0; i < 7; i++) g.crack(r, ...A[i * 2], 330, .8, i * .9); };
 const glimmer = (g, r) => { for (let i = 0; i < 6; i++) { g.crack(r, r() * 1000, r() * 1000, 520, .9, r() * 6, 0x9a5ae0); } };
-const dirt = (id, k = 1) => soil(id, shade(0x725639, k), { clods: 48, pebbles: 9 });
+const dirt = (id, k = 1) => G(id, shade(0x685540, k), (g, r) => earth(g, r, shade(0x685540, k)));
 const tamped = (id) => soil(id, 0x7d6143, { clods: 9, pebbles: 5, sheen: true });
 const vit = (f) => (p) => { f?.(p); vitrify(p); };
 
