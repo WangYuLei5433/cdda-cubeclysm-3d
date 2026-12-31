@@ -31,9 +31,10 @@ function boxFaces(box) {
 /**
  * A block: `box` (THREE.Box3 in `parent` space) painted by `paint(ctx, x, y, w, h, side)`.
  * Returns the block so callers can keep it; bake() turns all blocks into textured meshes.
+ * `spare`: more pictures of the top, by name, that lie in the atlas but on no face.
  */
-export function block(parent, name, box, paint, { ppm = PPM, glow = false, metal = false, cutout = false, glass = false, tint = false, haze = false, glowCut = false } = {}) {
-  return { parent, name, box, paint, ppm, glow, metal, cutout, glass, tint, haze, glowCut };
+export function block(parent, name, box, paint, { ppm = PPM, glow = false, metal = false, cutout = false, glass = false, tint = false, haze = false, glowCut = false, spare = [] } = {}) {
+  return { parent, name, box, paint, ppm, glow, metal, cutout, glass, tint, haze, glowCut, spare };
 }
 
 /** Bake blocks into meshes with one shared atlas texture. Returns the atlas canvas. */
@@ -50,6 +51,7 @@ export function bake(blocks) {
       f.h = Math.max(2, Math.round(f.hm * b.ppm));
       f.block = b;
       faces.push(f);
+      if (f.side === 'top') for (const side of b.spare ?? []) faces.push({ ...f, side, p: [] });
     }
   }
   let x = 0, y = 0, row = 0;
@@ -111,6 +113,7 @@ export function bake(blocks) {
     for (const f of [...faces, ...shared].filter((g) => g.block === b)) {
       const { at: [px, py], w, h } = f.of ?? f;
       if (!f.of) b.atlasRects[f.side] = [px / W, py / H, w / W, h / H].map((n) => +n.toFixed(6));
+      if (!f.p.length) continue;
       const uvs = (f.uv ?? [[0, 1], [1, 1], [1, 0], [0, 0]]).map(([u, v]) => [(px + u * w) / W, (py + v * h) / H]);
       for (const k of f.p.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) {
         pos.push(...f.p[k]);

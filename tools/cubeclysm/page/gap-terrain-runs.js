@@ -10,18 +10,18 @@ const Z = 130, RUN = { surface: 'wall', alongWall: true }, REBAR = steel(0x7a503
 const from = (map, id, more) => (p) => { take(p, id, map[id][0], /./); more?.(p); };
 
 // --- half-built -------------------------------------------------------------------------------------------------------
-/** Courses racked back toward the unfinished end; tops: [x0, x1, height]. */
+/** Courses racked back toward the unfinished end; tops: [x0, x1, height]. (Half-high walls stand in rows: a level top joins the next metre's.) */
 const racked = (id, tops, more) => [(p) => { const c = board(p); tops.forEach(([a, b, h], i) => skin(c, id, `courses ${i}`, [a, 0, -Z, b, h, Z])); more?.(c, rng(p.id)); }, RUN];
 const loose = (c, r, m, n, [l, h, d], z = 190) => { for (let i = 0; i < n; i++) within(c, { at: [-330 + r() * 660, Math.floor(i / 4) * h, (i % 2 ? 1 : -1) * z], ry: (r() - .5) * 1.2 }, () => box(c, 'loose block', tint(m, .85 + r() * .3), [-l / 2, 0, -d / 2, l / 2, h, d / 2], { b: 6 })); };
-const trowel = (c, x, y) => { slab(c, 'trowel', M.bare, 'y', [[x, -20], [x + 110, 0], [x, 20]], y, y + 6, { b: 0 }); rod(c, 'trowel grip', M.oak, [x, y + 10, 0], [x - 90, y + 34, 0], 13, { n: 6 }); };
 const mortar = (c, tops, m) => { for (const [a, b, h] of tops) box(c, 'wet mortar', m, [a + 10, h, -Z + 24, b - 10, h + 14, Z - 24], { b: 5 }); };
-const BR = [[-500, -250, 1230], [-250, 0, 1077], [0, 250, 923], [250, 500, 769]];
-G.t_brick_wall_halfway = racked('t_brick_wall', BR, (c, r) => { mortar(c, BR, stone(0xa8a094)); loose(c, r, M.brick, 9, [215, 66, 100], 200); trowel(c, 60, 940); });
-const AD = [[-500, -170, 1125], [-170, 170, 1000], [170, 500, 875]];
-G.t_adobe_brick_wall_halfway = racked('t_adobe_brick_wall', AD, (c, r) => { mortar(c, AD, stone(0x7c5a3c)); loose(c, r, stone(0xa9784e), 5, [300, 110, 150], 215); });
+const BR = [[-500, 500, 1000]];
+G.t_brick_wall_halfway = racked('t_brick_wall', BR, (c, r) => { mortar(c, BR, stone(0xa8a094)); within(c, { at: [0, 1014, 0] }, () => loose(c, r, M.brick, 3, [215, 66, 100], 20)); });
+const AD = [[-500, 500, 1000]];
+G.t_adobe_brick_wall_halfway = racked('t_adobe_brick_wall', AD, (c, r) => { mortar(c, AD, stone(0x7c5a3c)); within(c, { at: [0, 1014, 0] }, () => loose(c, r, stone(0xa9784e), 2, [300, 110, 150], 20)); });
 const coping = (c, r, m, y, n, h = 90) => { for (let i = 0; i < n; i++) { const w = 1000 / n, x = -500 + i * w; loft(c, 'cope stone', tint(m, .84 + r() * .32), [ringY(x + 2, -Z - 6, x + w - 2, Z + 6, 40, y - 30), ringY(x + 6, -Z + 4, x + w - 6, Z - 4, 40, y + h * (.7 + r() * .3)), ringY(x + 30, -Z + 50, x + w - 30, Z - 50, 30, y + h * (1 + r() * .3))], { crisp: false, wrap: true }); } };
 G.t_drystone_wall_half = [(p) => { const c = board(p); skin(c, 't_drystone_wall', 'dry stones', [-500, 0, -Z, 500, 857, Z]); coping(c, rng('dsw'), stone(0x8f8d86), 860, 4, 120); }, RUN];
-G.t_rock_wall_half = racked('t_rock_wall', [[-500, -120, 1120], [-120, 240, 960], [240, 500, 800]], (c, r) => { coping(c, r, stone(0x8b887f), 800, 1, 0); for (let i = 0; i < 7; i++) { const x = -430 + r() * 860, z = (i % 2 ? 1 : -1) * 200, s = 50 + r() * 40; loft(c, 'field stone', tint(stone(0x8b887f), .8 + r() * .4), [ringY(x - s, z - 40, x + s, z + 40, 26, 0), ringY(x - s, z - 44, x + s, z + 44, 30, 60), ringY(x - s * .6, z - 24, x + s * .6, z + 24, 20, 100)], { wrap: true, crisp: false }); } mortar(c, [[-500, -120, 1120], [-120, 240, 960]], stone(0x605b52)); });
+// (Stands in rows, as the parapet of a church roof too: one level top, so a row reads as one wall.)
+G.t_rock_wall_half = racked('t_rock_wall', [[-500, 500, 900]], (c, r) => coping(c, r, stone(0x8b887f), 900, 4));
 /** Studs with plates, planked to half its height. */
 G.t_wall_half = [(p) => { const c = board(p), r = rng('wh'); for (const [y0, y1] of [[0, 60], [1920, 1980]]) box(c, 'plate', PINE, [-500, y0, -70, 500, y1, 70], { b: 4 }); for (const x of [-450, -150, 150, 450]) box(c, 'stud', tint(PINE, .9 + r() * .2), [x - 30, 60, -66, x + 30, 1920, 66], { b: 4 }); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const y = 20 + i * 165, [z0, z1] = s > 0 ? [70, 100] : [-100, -70]; box(c, 'nailed plank', tint(OAK, .86 + r() * .3), [i === 5 ? -120 : -500, y, z0, 500, y + 158, z1], { b: 4, [s > 0 ? 'B' : 'F']: [-450, -150, 150, 450].filter((x) => i < 5 || x > -120).flatMap((x) => [36, 122].map((d) => spot(x, y + d, 7, .3))) }); } box(c, 'noggin', PINE, [-420, 1330, -50, -180, 1390, 50], { b: 4 }); box(c, 'noggin', PINE, [180, 1430, -50, 420, 1490, 50], { b: 4 }); }, RUN];
 /** Shuttering boards round what has been poured; strong: a mesh of rebar stands out of it. */

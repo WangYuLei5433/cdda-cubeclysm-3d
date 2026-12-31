@@ -17,6 +17,7 @@ import { MONSTERS_FAUNA } from './monsters-fauna.js';
 import { MONSTERS_STRANGE } from './monsters-strange.js';
 import { DORMANT } from './dormant.js';
 import { Prop } from './props.js';
+import { RUN } from './terrain-paint.js';
 import { TERRAIN } from './terrain.js';
 import { FIELDS } from './fields.js';
 import { TRAPS } from './traps.js';
@@ -289,8 +290,8 @@ const buildAll = async (only = null, parts = null) => {
     //    section), for connected walls thinner than a tile;
     //  - ground and roof slabs: the tile's top, e.g. for the floor under a door or window.
     const slab = blocks.find((b) => b.name === 'tile');
-    const surfaceFaces = recipe.surface === 'wall' && blocks.length === 1 && blocks[0].name === 'wall' ? { side: blocks[0].atlasRects.front, top: blocks[0].atlasRects.top }
-      : (recipe.surface === 'floor' || recipe.surface === 'roof') && slab ? { top: slab.atlasRects.top } : undefined;
+    const surfaceFaces = recipe.surface === 'wall' && blocks.length === 1 && blocks[0].name === 'wall' ? { side: blocks[0].atlasRects.right, top: blocks[0].atlasRects.top, run: RUN.side.map((s) => blocks[0].atlasRects[s]) }
+      : (recipe.surface === 'floor' || recipe.surface === 'roof') && slab ? { top: slab.atlasRects.top, ...(slab.spare?.length && { run: RUN.top.map((s) => slab.atlasRects[s]) }) } : undefined;
     out.push({ id: recipe.id, ids: recipe.ids, interior: recipe.interior, group: recipe.group, names: recipe.names, bound: recipe.bound, fx: clips.length ? recipe.fx : undefined, path: `${recipe.group}/${recipe.id}.glb`, body: recipe.body, source: recipe.source, surface: recipe.surface, surfaceFaces, opening: recipe.opening, door: recipe.door, alongWall: recipe.alongWall, groupOf: recipe.groupOf, footprint: recipe.footprint, faceWall: recipe.faceWall, faceOut: recipe.faceOut, kit: recipe.kit, field: recipe.field, wornOf: recipe.wornOf, lookOf: recipe.lookOf, worn: root.userData.worn, wardrobeBase: recipe.wardrobeBase, gear: recipe.gear ?? [], desc: recipe.desc, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)), bottom: +box.min.y.toFixed(3), low, triangles });
   }
   return out;

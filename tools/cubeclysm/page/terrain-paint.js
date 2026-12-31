@@ -8,11 +8,18 @@ export { mix, rng, shade };
 export const span = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / Math.max(1, n - 1));
 
 /** A pen in mm over a canvas already scaled to them. */
-const pen = (ctx) => {
+const pen = (ctx, k = 0, layer = 0, run = false) => {
+  let at = 0;
   const path = (pts, close) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); };
-  const ink = (hex, a) => { ctx.globalAlpha = a; ctx.fillStyle = ctx.strokeStyle = typeof hex === 'number' ? css(hex) : hex; };
+  const ink = (hex, a) => { ctx.globalAlpha = at === layer ? a : 0; ctx.fillStyle = ctx.strokeStyle = typeof hex === 'number' ? css(hex) : hex; };
   const g = {
     ctx,
+    /** Which metre of the run this is (0…3); see `picture`. */
+    k,
+    /** False on a tile that joins only itself: what comes once in several metres stays away. */
+    run,
+    /** What follows lies over the neighbours too, or their ground would cut off what reaches onto them. */
+    layer() { at++; },
     rect(x0, y0, x1, y1, hex, a = 1) { ink(hex, a); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); },
     poly(pts, hex, a = 1) { ink(hex, a); path(pts, true); ctx.fill(); },
     line(pts, hex, w, a = 1, close = false) { ink(hex, a); ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; path(pts, close); ctx.stroke(); },
@@ -37,12 +44,30 @@ const pen = (ctx) => {
   return g;
 };
 
-/** A painter (props.js) from draw(pen, random) on a W × H mm picture; `both`: it joins up and down too. */
-export const picture = (seed, draw, { W = 1000, H = 2000, both = false } = {}) => (ctx, x, y, w, h) => {
-  for (const dy of both ? [-H, H, 0] : [0]) for (const dx of [-W, W, 0]) {
-    ctx.save(); ctx.translate(x, y + h); ctx.scale(w / W, -h / H); ctx.translate(dx, dy);
-    draw(pen(ctx), rng(seed), dx === 0 && dy === 0);
-    ctx.restore();
+/** The faces that hold a run's metres, left to right: a wall's four sides, a tile's top and its spares (`tileOf`). */
+export const RUN = { side: ['right', 'left', 'back', 'front'], top: ['top', 'top1', 'top2', 'top3'] };
+/** What `wallOf` and `roofingOf` call those faces to a picture; any other face's picture joins itself. */
+export const metreOf = (side) => { const k = Math.max(RUN.side.indexOf(side), RUN.top.indexOf(side)); return k < 0 ? side : `metre${k}`; };
+/**
+ * A painter (props.js) from draw(pen, random, main, same) on a W × H mm picture; `both`: it joins up and
+ * down too. The faces of RUN are four different pictures that join one after the other and the last to
+ * the first (up and down, on the one after the next), so an engine can show four metres before anything
+ * comes again. `random` differs from metre to metre, `same` does not: what crosses the whole width
+ * (a board, a course) takes its height and colour from `same`. A copy is drawn under the one to its right.
+ */
+export const picture = (seed, draw, { W = 1000, H = 2000, both = false } = {}) => (ctx, x, y, w, h, side) => {
+  const run = /^metre\d/.test(side ?? ''), own = run ? +side.slice(5) : 0;
+  // From the top row down: roofing overlaps what is below it. (Layers hold across, not down.)
+  for (const j of both ? [1, 0, -1] : [0]) for (let layer = 0, more = true; more; layer++) {
+    more = false;
+    for (const i of [-1, 0, 1]) {
+      const k = run ? (own + i + 2 * j + 8) % 4 : 0, g = pen(ctx, k, layer, run);
+      ctx.save(); ctx.translate(x, y + h); ctx.scale(w / W, -h / H); ctx.translate(i * W, j * H);
+      const deeper = g.layer; let n = 0; g.layer = () => { n++; deeper(); };
+      draw(g, rng(`${seed}${k || ''}`), i === 0 && j === 0, rng(`${seed} same`));
+      ctx.restore();
+      if (n > layer) more = true;
+    }
   }
   ctx.globalAlpha = 1;
 };
@@ -50,9 +75,11 @@ export const picture = (seed, draw, { W = 1000, H = 2000, both = false } = {}) =
 export const surface = (seed, ground, draw, o = {}) => { const top = picture(seed, draw, o); return (ctx, x, y, w, h, side) => { ctx.fillStyle = css(ground); ctx.fillRect(x, y, w, h); top(ctx, x, y, w, h, side); }; };
 
 /** A wall model: `face` on its sides, `cut` (1000 along × 1000 across the thickness) on its top. */
-export const wallOf = (face, cut) => (p) => p.box('wall', [-.5, 0, -.5, .5, 2, .5], (ctx, x, y, w, h, side) => (side === 'top' ? cut : side === 'bottom' ? (c) => { c.fillStyle = '#2a2826'; c.fillRect(x, y, w, h); } : face)(ctx, x, y, w, h, side), { ppm: 128 });
+export const wallOf = (face, cut) => (p) => p.box('wall', [-.5, 0, -.5, .5, 2, .5], (ctx, x, y, w, h, side) => (side === 'top' ? cut : side === 'bottom' ? (c) => { c.fillStyle = '#2a2826'; c.fillRect(x, y, w, h); } : face)(ctx, x, y, w, h, side === 'top' ? side : metreOf(side)), { ppm: 128 });
 /** A ground, floor or roof tile: `top` on its upper face, `edge` all round. */
 export const tileOf = (top, edge, o = {}) => (p) => p.box('tile', [-.5, 0, -.5, .5, .05, .5], (ctx, x, y, w, h, side) => { if (side === 'top') top(ctx, x, y, w, h, side); else { ctx.fillStyle = css(edge); ctx.fillRect(x, y, w, h); } }, { ppm: 128, ...o });
+/** A roofing tile: four tops that join (RUN), three of them only in the picture, for an engine to take by turns. */
+export const roofingOf = (top, edge, o = {}) => (p) => p.box('tile', [-.5, 0, -.5, .5, .05, .5], (ctx, x, y, w, h, side) => { if (RUN.top.includes(side)) top(ctx, x, y, w, h, metreOf(side)); else { ctx.fillStyle = css(edge); ctx.fillRect(x, y, w, h); } }, { ppm: 128, spare: RUN.top.slice(1), ...o });
 /** A tile picture that joins on all four sides. */
 export const ground = (seed, hex, draw) => surface(seed, hex, draw, { H: 1000, both: true });
 
